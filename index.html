@@ -19,18 +19,31 @@ a.c:active{opacity:.85}
 a.c{aspect-ratio:1}a.c img{display:block;width:100%;height:100%;object-fit:cover}
 div.c{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;border:2px dashed var(--line);border-radius:14px;color:var(--mut);font-size:16px}
 div.c b{font-size:34px;font-weight:400;line-height:1}
+#u{display:none;justify-content:center;align-items:center;gap:10px;margin-top:8px;font-size:13px}#u button{background:none;border:1px solid #5a4a1f66;border-radius:8px;padding:3px 10px;font:inherit;color:inherit}
+.box{grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}.box input{width:100%;margin:6px 0 10px;padding:11px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;direction:ltr;text-align:left}
+.box button{width:100%;padding:12px;border:0;border-radius:8px;background:var(--pri);color:var(--ink);font:inherit;font-weight:700;font-size:16px}
+.err{color:#b42318;font-size:14px;min-height:20px}.mut{grid-column:1/-1;text-align:center;color:var(--mut);font-size:12px}
 </style>
 </head>
 <body>
-<header><h1>iSport</h1><p>انتخاب ورزش</p></header>
+<header><h1>iSport</h1><p>انتخاب ورزش</p><div id="u"></div></header>
 <main id="g"></main>
+<script src="config.js"></script><script src="core.js"></script>
 <script>
 /* برای افزودن ورزش جدید: یک پوشه بسازید، یک عکس بنر در پوشه‌ی img بگذارید و یک خط به این لیست اضافه کنید */
 const SPORTS=[
  {name:'Volleyball',img:'img/volleyball.jpg',path:'volleyball/'},
  {name:'Football',img:'img/football.jpg',path:'football/'}
 ];
-document.getElementById('g').innerHTML=SPORTS.map(s=>`<a class="c" href="${s.path}" aria-label="${s.name}"><img src="${s.img}" alt="${s.name}"></a>`).join('')+'<div class="c"><b>+</b>ورزش جدید (به‌زودی)</div>';
+const $=id=>document.getElementById(id),MSG={BADLOGIN:'نام کاربری یا رمز عبور اشتباه است',BADUSER:'نام کاربری فقط حروف انگلیسی، عدد و . _ - است (حداقل 3 حرف)',NOPROFILE:'این حساب فعال نیست یا هنوز تعریف نشده',NOCONFIRM:'تأیید ایمیل خاموش نشده؛ در Supabase گزینه Confirm email را خاموش کنید',NET:'اتصال به سرور برقرار نشد'};
+const msg=e=>MSG[e&&e.message]||'خطا در ارتباط با سرور';
+function cards(p){const ok=p?ISport.sports():SPORTS.map(s=>s.path.replace('/',''));
+ $('g').innerHTML=SPORTS.filter(s=>ok.includes(s.path.replace('/',''))).map(s=>`<a class="c" href="${s.path}" aria-label="${s.name}"><img src="${s.img}" alt="${s.name}"></a>`).join('')+(p?'':'<div class="mut">حالت محلی؛ اتصال به سرور تنظیم نشده</div>');
+ const u=$('u');if(p){u.style.display='flex';u.innerHTML=`<span>${(p.full_name||p.username)} · ${ISport.roleLabel()}</span><button id="lo">خروج</button>`;$('lo').onclick=async()=>{await ISport.logout();login()}}else u.style.display='none'}
+function login(m){$('u').style.display='none';$('g').innerHTML=`<div class="box"><label>نام کاربری</label><input id="un" autocomplete="username" autocapitalize="off" autocorrect="off"><label>رمز عبور</label><input id="pw" type="password" autocomplete="current-password"><div class="err" id="er">${m||''}</div><button id="go">ورود</button></div>`;
+ const go=async()=>{$('er').textContent='';$('go').disabled=true;try{cards(await ISport.login($('un').value,$('pw').value))}catch(e){$('er').textContent=msg(e);$('go').disabled=false}};
+ $('go').onclick=go;$('pw').onkeydown=e=>{if(e.key==='Enter')go()}}
+(async()=>{if(!ISport.enabled){cards(null);return}try{const p=await ISport.init();p?cards(p):login()}catch(e){login(msg(e))}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
