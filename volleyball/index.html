@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جدول والیبال</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="color-scheme" content="light"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="والیبال"><meta name="theme-color" content="#fdd23c">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<style>
+:root{color-scheme:light;--bg:#fffaf0;--card:#fffefa;--ink:#35290f;--mut:#8a7648;--pri:#fdd23c;--acc:#fdd23c;--line:#f0e5c8;--sep:#e2d4a8;--row:#fff6df;--bad:#b45309;--ok:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:10px;background:var(--pri);color:var(--ink);padding:14px 16px;font-size:20px;font-weight:700}
+nav{display:flex;background:var(--card);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{flex:1;padding:12px 2px;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:700}
+main{padding:12px;max-width:1600px;width:100%;margin:auto}
+section{display:none}section.on{display:block}
+h3{margin:14px 0 8px;font-size:16px}
+.card{background:var(--card);border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid var(--line)}
+.wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);margin-bottom:10px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;background:var(--card);text-align:center;font-size:14px}
+table.w1{min-width:1150px}table.w2{min-width:760px}
+th{background:var(--pri);color:var(--ink);padding:10px 6px;white-space:nowrap;font-size:13px}
+td{padding:6px 4px;border-top:1px solid var(--sep);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:nth-child(even) td{background:var(--row)}
+td.t{font-weight:700}
+td input,td select{width:100%;min-width:70px;padding:6px;font-size:14px}
+td.ss{min-width:120px}td.ss input{width:50px;min-width:0;text-align:center;direction:ltr;display:inline-block;margin:0 2px}
+input,select,button.b{font:inherit;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button.b{background:var(--pri);color:var(--ink);border:0;font-weight:700;font-size:14px;padding:9px 12px}
+button.b.o{background:var(--card);color:var(--ink);border:1px solid var(--pri)}
+button.d{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;color:var(--ink);min-width:92px}
+button.x{background:none;border:0;color:var(--bad);font-size:16px;padding:4px 8px}
+.r{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.li:first-child{border:0}.li input[type=text],.li input:not([type]){flex:1;margin-inline-end:8px;min-width:0}
+.ok{color:var(--ok);font-weight:700}.no{color:var(--bad);font-weight:700}
+.mut{color:var(--mut);font-size:13px;text-align:center;padding:10px}
+#modal{position:fixed;inset:0;background:rgba(53,41,15,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.cal{background:var(--card);border-radius:12px;padding:14px;width:100%;max-width:340px;max-height:85vh;overflow:auto}
+.ch{display:flex;justify-content:space-between;align-items:center}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}
+.wk span{text-align:center;color:var(--mut);font-size:13px}
+.dd{padding:9px 0;border:0;border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.dd.on{background:var(--pri);color:var(--ink);font-weight:700}.dd.td{outline:2px solid var(--acc)}
+.sp{display:inline-flex;flex-direction:column;align-items:center}.sp .x{padding:2px 8px;line-height:1;color:var(--ink)}.sp b{font-size:18px}
+.tm{display:flex;align-items:center;gap:4px}
+.fl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}.fl label{color:var(--mut);font-size:14px;min-width:60px}.fl select,.fl input{flex:1;min-width:0}.fl input.sn{width:60px;flex:none;text-align:center}
+th,td{border-left:1px solid var(--sep)}
+th:last-child,td:last-child{border-left:0}
+.dd:disabled{opacity:.22;text-decoration:line-through}
+td{padding:8px 8px}th{padding:10px 8px}
+body{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right))}
+@media(min-width:1000px){table,table.w1,table.w2{min-width:0}main{padding:16px 20px}td,th{font-size:15px}}
+@media(max-width:999px) and (min-width:600px){td,th{font-size:13px;padding:6px 5px}}
+@media(orientation:landscape) and (max-height:520px){header{padding:6px 14px;font-size:16px}header img{width:26px;height:26px}nav button{padding:7px 2px}main{padding:8px}.cal{max-height:92vh}}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.tg select{width:100%}
+.sc{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}.sc input{flex:1;min-width:0;width:100%;text-align:center;direction:ltr}
+button.b.o.sel{background:var(--pri);border-color:var(--pri)}
+button:disabled{opacity:.4}
+.pr{display:grid;grid-template-columns:52px 1fr 74px 28px 28px;gap:4px;margin:5px 0}.pr input,.pr select{width:100%;min-width:0;padding:6px;font-size:16px}
+.att{border:1px dashed var(--pri);border-radius:8px;padding:8px;margin:8px 0;font-size:14px}.att img{max-width:100%;max-height:130px;display:block;margin:6px 0;border-radius:6px}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#35290f;color:#fffaf0;padding:10px 16px;border-radius:10px;display:none;z-index:30;font-size:14px;max-width:90%}
+</style>
+</head>
+<body>
+<header><img src="logo-dark.png" width="72" height="36" alt="Irancell MTN" style="width:auto;height:36px">جدول مسابقات والیبال<a id="hb" href="../" style="margin-inline-start:auto;color:var(--ink);text-decoration:none;font-size:14px;font-weight:400">‹ iSport</a></header>
+<nav><button data-t="pr" class="on">تمرینات</button><button data-t="mt">برنامه و نتایج</button><button data-t="st">رده‌بندی</button><button data-t="tm">تیم‌ها</button><button data-t="se">تنظیمات</button></nav>
+<main>
+<section id="pr" class="on"></section><section id="mt"></section><section id="st"></section><section id="tm"></section><section id="se"></section>
+</main>
+<div id="modal"></div><div id="toast"></div>
+<input type="file" id="xf" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+<input type="file" id="jf" accept=".json,application/json" hidden>
+<script>
+try{localStorage.removeItem('volley-gh')}catch(e){}
+const KEY='volley-v1',$=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const en=s=>String(s??'').replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[–—−]/g,'-');
+const pd=s=>String(s);
+const p2=n=>String(n).padStart(2,'0');
+/* ---- Jalali ---- */
+function g2j(gy,gm,gd){const g=[0,31,59,90,120,151,181,212,243,273,304,334];let jy;if(gy>1600){jy=979;gy-=1600}else{jy=0;gy-=621}
+ const g2=gm>2?gy+1:gy;let days=365*gy+~~((g2+3)/4)-~~((g2+99)/100)+~~((g2+399)/400)-80+gd+g[gm-1];
+ jy+=33*~~(days/12053);days%=12053;jy+=4*~~(days/1461);days%=1461;if(days>365){jy+=~~((days-1)/365);days=(days-1)%365}
+ let jm,jd;if(days<186){jm=1+~~(days/31);jd=1+days%31}else{jm=7+~~((days-186)/30);jd=1+(days-186)%30}return[jy,jm,jd]}
+function j2g(jy,jm,jd){jy+=1595;let days=-355668+365*jy+~~(jy/33)*8+~~(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);
+ let gy=400*~~(days/146097);days%=146097;if(days>36524){gy+=100*~~(--days/36524);days%=36524;if(days>=365)days++}
+ gy+=4*~~(days/1461);days%=1461;if(days>365){gy+=~~((days-1)/365);days=(days-1)%365}
+ let gd=days+1;const s=[0,31,((gy%4==0&&gy%100!=0)||gy%400==0)?29:28,31,30,31,30,31,31,30,31,30,31];let gm;
+ for(gm=0;gm<13;gm++){if(gd<=s[gm])break;gd-=s[gm]}return[gy,gm,gd]}
+const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const DN=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+const parse=s=>{const m=/^(\d{4})\/(\d{2})\/(\d{2})$/.exec(s||'');return m?[+m[1],+m[2],+m[3]]:null};
+const fmt=(y,m,d)=>`${y}/${p2(m)}/${p2(d)}`;
+const wd=(y,m,d)=>{const g=j2g(y,m,d);return new Date(g[0],g[1]-1,g[2]).getDay()};
+const dayName=s=>{const d=parse(s);return d?DN[wd(...d)]:''};
+const today=()=>{const n=new Date();return g2j(n.getFullYear(),n.getMonth()+1,n.getDate())};
+const mlen=(y,m)=>m<7?31:m<12?30:(g2j(...j2g(y,12,30)).join()===[y,12,30].join()?30:29);
+const dkey=s=>{const d=parse(s);return d?d[0]*10000+d[1]*100+d[2]:99999999};
+const dcmp=(a,b)=>dkey(a.date)-dkey(b.date);
+const ds=()=>{const t=today();return`${t[0]}-${p2(t[1])}-${p2(t[2])}`};
+const normDate=s=>{const m=/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(en(s));return m?fmt(+m[1],+m[2],+m[3]):''};
+/* ---- state ---- */
+function norm(d){d=d&&typeof d==='object'?d:{};
+ d.teams=(d.teams||[]).map(t=>({id:t.id||uid(),name:t.name||'',level:t.level||'',cap:t.cap||'',kit:t.kit||'',file:t.file||null,players:(Array.isArray(t.players)?t.players:[]).map(q=>({id:q.id||uid(),no:en(q.no||''),name:q.name||'',sz:q.sz||''}))}));
+ d.matches=(d.matches||[]).map(g=>({id:g.id||uid(),date:en(g.date||''),order:g.order||'',slot:en(g.slot||''),a:g.a||'',b:g.b||'',
+  s:g.s||[0,1,2].map(i=>g.sets&&g.sets[i]?[g.sets[i][0],g.sets[i][1]]:['',''])}));
+ d.practices=(d.practices||[]).map(p=>({id:p.id||uid(),date:en(p.date||''),teams:p.teams||[],slot:en(p.slot||''),min:+en(p.min??90)||90,type:p.type||''}));
+ d.slots=(d.slots&&d.slots.length?d.slots:[{sh:18,sm:0,eh:19,em:30},{sh:19,sm:30,eh:21,em:0}]).map(s=>({id:s.id||uid(),day:s.day||'',sh:+s.sh||0,sm:+s.sm||0,eh:+s.eh||0,em:+s.em||0}));
+ d.pp=Array.isArray(d.pp)?d.pp:[];
+ d.need=+d.need||4;return d}
+let S;try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=norm({})}
+const sortSlots=()=>S.slots.sort((a,b)=>(a.day?WD.indexOf(a.day):99)-(b.day?WD.indexOf(b.day):99)||(a.sh*60+a.sm)-(b.sh*60+b.sm)||(a.eh*60+a.em)-(b.eh*60+b.em));
+const save=()=>{try{sortSlots();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const nm=id=>(S.teams.find(t=>t.id===id)||{name:''}).name;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3800)}
+/* ---- compute ---- */
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+function res(g){const sets=[];g.s.forEach(([x,y])=>{x=num(x);y=num(y);if(x!==null&&y!==null&&x!==y)sets.push([x,y])});
+ const sa=sets.filter(s=>s[0]>s[1]).length,sb=sets.length-sa;
+ const fin=(sa===2||sb===2)&&g.a&&g.b&&g.a!==g.b;
+ return{sets,sa,sb,fin,w:fin?(sa>sb?g.a:g.b):'',st:fin?'نهایی':sets.length?'ناقص':'برگزار نشده'}}
+function stats(){const m={},fins=[];S.teams.forEach(t=>m[t.id]={id:t.id,name:t.name,p:0,w:0,l:0,sw:0,sl:0,pw:0,pl:0});
+ S.matches.forEach(g=>{const r=res(g),A=m[g.a],B=m[g.b];if(!r.fin||!A||!B)return;fins.push([g,r]);
+  r.sets.forEach(([x,y])=>{A.pw+=x;A.pl+=y;B.pw+=y;B.pl+=x});A.sw+=r.sa;A.sl+=r.sb;B.sw+=r.sb;B.sl+=r.sa;A.p++;B.p++;
+  if(r.w===g.a){A.w++;B.l++}else{B.w++;A.l++}});
+ const arr=Object.values(m);arr.forEach(t=>{t.sr=t.sw?(t.sl?t.sw/t.sl:999):0;t.pr=t.pl?t.pw/t.pl:0;t.done=t.p>=arr.length-1&&arr.length>1});
+ const h2h=(a,b)=>{let x=0;fins.forEach(([g,r])=>{const pair=(g.a===a.id&&g.b===b.id)||(g.a===b.id&&g.b===a.id);if(pair){if(r.w===a.id)x++;else x--}});return x};
+ const r3=v=>Math.round(v*1000);
+ arr.sort((a,b)=>b.w-a.w||r3(b.sr)-r3(a.sr)||r3(b.pr)-r3(a.pr)||h2h(b,a)||a.name.localeCompare(b.name));return arr}
+/* ---- render ---- */
+const WD=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'],ORD=['اول','دوم','سوم','چهارم'];
+const slotLabel=s=>`${s.day?s.day+' ':''}${p2(s.sh)}:${p2(s.sm)}-${p2(s.eh)}:${p2(s.em)}`;
+const slotStart=l=>{const m=/(\d+):(\d+)-/.exec(en(l||''));return m?+m[1]*60+ +m[2]:0};
+const nextDay=s=>{const[y,m,d]=parse(s),g=j2g(y,m,d),n=new Date(g[0],g[1]-1,g[2]+1);return fmt(...g2j(n.getFullYear(),n.getMonth()+1,n.getDate()))};
+const mkey=g=>dkey(g.date)*100000+slotStart(g.slot)*10+Math.max(0,ORD.indexOf(g.order));
+const slotMin=l=>{const m=/(\d+):(\d+)-(\d+):(\d+)$/.exec(en(l||''));if(!m)return 0;const d=(+m[3]*60+ +m[4])-(+m[1]*60+ +m[2]);return d<0?d+1440:d};
+const tOnly=l=>{const s=en(l||'');return(s.match(/\d{1,2}:\d{2}-\d{1,2}:\d{2}/)||[s])[0]};
+const slotDays=()=>new Set(S.slots.filter(s=>s.day).map(s=>s.day));
+const firstAllowed=d=>{const D=slotDays();if(!D.size||!parse(d))return d;let x=d;for(let i=0;i<14;i++){if(D.has(dayName(x)))return x;x=nextDay(x)}return d};
+const slotsFor=date=>{const dn=dayName(date);return S.slots.filter(s=>!dn||!s.day||s.day===dn).map(slotLabel)};
+const sOpts=(cur,date)=>{const dn=dayName(date),all=S.slots.map(slotLabel),same=dn?S.slots.filter(s=>!s.day||s.day===dn).map(slotLabel):all,other=all.filter(l=>!same.includes(l)),extra=cur&&!all.includes(cur)?[cur]:[];
+ const o=(l,x)=>`<option value="${esc(l)}"${l===cur?' selected':''}>${esc(x)}</option>`;
+ return'<option value="">—</option>'+same.map(l=>o(l,dn?tOnly(l):l)).join('')+extra.map(l=>o(l,l)).join('')+(other.length?`<optgroup label="سانس‌های روزهای دیگر (تاریخ خودکار عوض می‌شود)">${other.map(l=>o(l,l)).join('')}</optgroup>`:'')};
+function fixSlot(o){const dn=dayName(o.date);if(!dn)return;const ok=slotsFor(o.date);if(!ok.includes(o.slot)){o.slot=ok[0]||'';if('min' in o&&o.slot)o.min=slotMin(o.slot)||o.min}}
+const fd=d=>d?`${dayName(d)} ${d}`:'';
+const bar=(k,o={})=>`<div class="r">${o.noImp?'':`<button class="b" data-imp="${k}">ورود از اکسل</button>`}<button class="b" data-exp="${k}">خروج اکسل</button>${o.noImp?'':`<button class="b o" data-tpl="${k}">دریافت قالب</button>`}</div>`;
+const acts=(k,id)=>`<button class="x" style="color:var(--ink);font-size:20px!important" data-ed="${k}:${id}" title="ویرایش">✎</button><button class="x" data-del="${k}:${id}">✕</button>`;
+const tOpts=sel=>'<option value="">—</option>'+S.teams.map(t=>`<option value="${t.id}"${t.id===sel?' selected':''}>${esc(t.name)}</option>`).join('');
+const optsOf=(arr,cur)=>arr.map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('');
+const head=(h,g=[])=>`<thead><tr>${h.map((x,i)=>`<th${g.includes(i)?' class="g"':''}>${x}</th>`).join('')}</tr></thead>`;
+const stp=(id,f,v)=>`<span class="sp"><button class="x" data-st="${id}:${f}:1">▲</button><b>${p2(v)}</b><button class="x" data-st="${id}:${f}:-1">▼</button></span>`;
+function render(){
+ sortSlots();
+ const sc=[...document.querySelectorAll('.wrap')].map(w=>w.scrollLeft),y=scrollY;
+ const st=stats();
+ $('st').innerHTML=bar('s',{noImp:1})+`<div class="wrap"><table>${head(['رتبه','تیم','بازی','برد','باخت','ست +','ست −','معدل ست','پوئن +','پوئن −','معدل پوئن','وضعیت'])}<tbody>${st.length?st.map((t,i)=>`<tr><td>${i+1}</td><td class="t">${esc(t.name)}</td><td>${t.p}</td><td>${t.w}</td><td>${t.l}</td><td>${t.sw}</td><td>${t.sl}</td><td>${t.sr.toFixed(3)}</td><td>${t.pw}</td><td>${t.pl}</td><td>${t.pr.toFixed(3)}</td><td>${t.done?'پایان':'در حال برگزاری'}</td></tr>`).join(''):'<tr><td colspan="12">اول تیم‌ها را اضافه کنید</td></tr>'}</tbody></table></div><p class="mut">ترتیب: برد بیشتر ← معدل ست ← معدل پوئن ← نتیجه رودررو</p>`;
+ const mrows=S.matches.map((g,i)=>{const r=res(g);
+  const set=j=>`<td${j===0?' class="g"':''}>${g.s[j][0]!==''||g.s[j][1]!==''?esc(g.s[j][0])+' - '+esc(g.s[j][1]):''}</td>`;
+  return`<tr><td>${i+1}</td><td dir="ltr">${g.date}</td><td>${dayName(g.date)}</td><td>${g.order}</td><td dir="ltr">${esc(tOnly(g.slot))}</td><td class="t g">${esc(nm(g.a))}</td><td class="t">${esc(nm(g.b))}</td>${set(0)}${set(1)}${set(2)}<td class="g">${r.sets.length?r.sa+' - '+r.sb:''}</td><td>${esc(nm(r.w))}</td><td class="${r.fin?'ok':''}">${!r.fin&&!r.sets.length&&S.pp.some(x=>x.id===g.id)?'تعویق شده':r.st}</td><td class="g">${acts('m',g.id)}</td></tr>`}).join('');
+ $('mt').innerHTML=bar('m')+`<div class="wrap"><table class="w1">${head(['بازی','تاریخ','روز','ترتیب','سانس','تیم اول','تیم دوم','ست 1','ست 2','ست 3','ست برده','برنده','وضعیت',''],[5,7,10,13])}<tbody>${mrows||'<tr><td colspan="14">بازی‌ای ثبت نشده</td></tr>'}</tbody></table></div><div class="r"><button class="b" data-add="m">+ بازی جدید</button><button class="b o" data-gen="1">ساخت خودکار برنامه</button></div><p class="mut">برای ثبت نتیجه روی «ویرایش» بزنید. وضعیت وقتی «نهایی» می‌شود که یک تیم 2 ست برده باشد.</p>`;
+ const prow=S.practices.map((p,i)=>`<tr><td>${i+1}</td><td dir="ltr">${p.date}</td><td>${dayName(p.date)}</td><td class="t">${esc(p.teams.map(nm).join(' / '))}</td><td>${p.teams.length}</td><td dir="ltr">${esc(tOnly(p.slot))}</td><td>${esc(p.min)}</td><td>${esc(p.type)}</td><td>${acts('p',p.id)}</td></tr>`).join('');
+ const sum=S.teams.map(t=>{const ps=S.practices.filter(p=>p.teams.includes(t.id)),n=ps.length;
+  return`<tr><td class="t">${esc(t.name)}</td><td>${esc(t.level)}</td><td>${ps.map(p=>`<div>${fd(p.date)}</div>`).join('')}</td><td>${n}</td><td class="${n===S.need?'ok':'no'}">${n===S.need?'✓ تأیید':n<S.need?'ناقص ('+(S.need-n)+' کم)':'اضافه ('+(n-S.need)+' بیشتر)'}</td></tr>`}).join('');
+ $('pr').innerHTML=bar('p')+`<h3>برنامه تمرینات</h3><div class="wrap"><table class="w2">${head(['جلسه','تاریخ','روز','تیم‌های حاضر','تعداد','ساعت','دقیقه','نوع جلسه',''])}<tbody>${prow||'<tr><td colspan="9">جلسه‌ای ثبت نشده</td></tr>'}</tbody></table></div><button class="b" data-add="p">+ جلسه جدید</button><h3>خلاصه هر تیم (هر تیم ${S.need} نوبت)</h3><div class="wrap"><table class="w2">${head(['تیم','سطح','تاریخ‌های تمرین','تعداد جلسات','کنترل'])}<tbody>${sum||'<tr><td colspan="5">تیمی نیست</td></tr>'}</tbody></table></div>`;
+ $('tm').innerHTML=bar('t')+`<div class="card"><div class="r"><button class="b" data-add="t">+ تیم جدید</button></div>${S.teams.map(t=>{const pl=t.players||[],cp=pl.find(q=>q.id===t.cap);return`<div class="li"><span><b>${esc(t.name)}</b> <span class="mut">${[t.level,pl.length+' بازیکن'].filter(Boolean).join(' · ')}</span>${cp?`<div class="mut" style="text-align:right;padding:1px 0">کاپیتان: ${esc(cp.name)}</div>`:''}</span><span>${acts('t',t.id)}</span></div>`}).join('')||'<div class="mut">تیمی اضافه نشده</div>'}</div>`;
+ $('se').innerHTML=`<div class="card"><h3 style="margin-top:0">سانس‌ها (ساعت شروع و پایان)</h3>${(SDR||S.slots).map(s=>`<div class="li" style="flex-wrap:wrap;gap:8px"><select data-sd="${s.id}" style="min-width:110px">${optsOf(['',...WD],s.day)}</select><div dir="ltr" class="tm">${stp(s.id,'sh',s.sh)}<b>:</b>${stp(s.id,'sm',s.sm)}<span class="mut">&nbsp;to&nbsp;</span>${stp(s.id,'eh',s.eh)}<b>:</b>${stp(s.id,'em',s.em)}</div><button class="x" data-del="s:${s.id}">✕</button></div>`).join('')||'<div class="mut">سانسی تعریف نشده</div>'}<div class="r"><button class="b o" data-add="s">+ سانس جدید</button></div>${SDR?'<div class="r"><button class="b" data-sok="1">تأیید</button><button class="b o" data-scancel="1">لغو</button><span class="mut">تغییرات سانس‌ها هنوز اعمال نشده</span></div>':''}<p class="mut">برای هر سانس روز هفته و ساعت را مشخص کنید؛ ساخت خودکار برنامه بازی‌ها فقط از سانس‌هایی که روز دارند استفاده می‌کند. در جدول‌ها، سانس از همین لیست انتخاب می‌شود. دقیقه‌ها با گام 5 تغییر می‌کنند.</p></div><div class="card"><h3 style="margin-top:0">تعداد جلسات تمرین هر تیم</h3><input type="number" inputmode="numeric" value="${S.need}" data-f="x:0:need" style="width:90px"></div><div class="card"><h3 style="margin-top:0">پشتیبان‌گیری (JSON)</h3><div class="r"><button class="b" data-bk="exp">دریافت نسخه پشتیبان</button><button class="b o" data-bk="imp">بازیابی</button></div><p class="mut">اسم فایل شامل تاریخ شمسی امروز است. بعد از زدن دکمه، از منوی گوشی «Save to Files» را بزنید.</p></div><div class="card"><button class="x" data-bk="reset" style="border:1px solid var(--bad);border-radius:8px">پاک کردن همه اطلاعات</button></div>`;
+ document.querySelectorAll('.wrap').forEach((w,i)=>w.scrollLeft=sc[i]||0);scrollTo(0,y)}
+/* ---- modal / pickers ---- */
+let mh=null,back=null,DR=null,SDR=null;
+const M=h=>{$('modal').innerHTML=h;$('modal').style.display='flex'};
+const closeM=()=>{$('modal').style.display='none';$('modal').innerHTML='';mh=null;const b=back;back=null;render();if(b)b()};
+function confirmDel(txt,fn,yes){back=null;M(`<div class="cal"><b>${txt}</b><div class="r" style="margin-top:14px"><button class="b" style="background:var(--bad)" data-yes="1">${yes||'بله، حذف شود'}</button><button class="b o" data-mclose="1">انصراف</button></div></div>`);
+ mh=e=>{if(e.target.closest('[data-yes]')){fn();save();closeM()}}}
+function pick(cur,cb,after){back=after||null;const sel=parse(cur);let[y,m]=sel||today();
+ const draw=()=>{const off=(wd(y,m,1)+1)%7,n=mlen(y,m),td=today(),D=slotDays();let c='<i></i>'.repeat(off);
+  for(let d=1;d<=n;d++)c+=`<button class="dd${sel&&sel[0]==y&&sel[1]==m&&sel[2]==d?' on':''}${td[0]==y&&td[1]==m&&td[2]==d?' td':''}" data-d="${d}"${!D.size||D.has(DN[wd(y,m,d)])?'':' disabled'}>${d}</button>`;
+  M(`<div class="cal"><div class="ch"><button class="x" data-cn="-1">›</button><b>${MN[m-1]} ${y}</b><button class="x" data-cn="1">‹</button></div><div class="cg wk">${['ش','ی','د','س','چ','پ','ج'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cg">${c}</div><p class="mut" style="padding:2px 0">${D.size?'فقط روزهای سانس: '+WD.filter(x=>D.has(x)).join('، '):'برای محدود کردن روزها، در تنظیمات روز سانس‌ها را مشخص کنید'}</p><div class="r"><button class="b" data-tod="1"${!D.size||D.has(dayName(fmt(...td)))?'':' disabled'}>امروز</button><button class="b o" data-clr="1">پاک کردن</button><button class="b o" data-mclose="1">بستن</button></div></div>`)};
+ mh=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.cn){m+=+d.cn;if(m>12){m=1;y++}if(m<1){m=12;y--}draw()}
+  else if(d.d){cb(fmt(y,m,+d.d));closeM()}
+  else if(d.tod){cb(fmt(...today()));closeM()}
+  else if(d.clr){cb('');closeM()}};draw()}
+function pickTeams(p,after){back=after||null;
+ M(`<div class="cal"><b>تیم‌های حاضر</b>${S.teams.map(t=>`<label class="li"><span>${esc(t.name)}</span><input type="checkbox" data-ck="${t.id}"${p.teams.includes(t.id)?' checked':''}></label>`).join('')}<div class="r" style="margin-top:10px"><button class="b" data-mclose="1">تأیید</button></div></div>`);
+ mh=e=>{const c=e.target.dataset&&e.target.dataset.ck;if(!c)return;p.teams=p.teams.filter(x=>x!==c);if(e.target.checked)p.teams.push(c)}}
+function startEdit(k,id){const src=(k==='m'?S.matches:k==='p'?S.practices:S.teams).find(x=>x.id===id);if(!src)return;DR={k,isNew:false,o:JSON.parse(JSON.stringify(src))};showEdit()}
+function startNew(k){let o;
+ if(k==='m'){const l=S.matches[S.matches.length-1];o={id:uid(),date:l?l.date:firstAllowed(fmt(...today())),order:'',slot:l?l.slot:'',a:'',b:'',s:[['',''],['',''],['','']]};fixSlot(o)}
+ if(k==='p'){const l=S.practices[S.practices.length-1];o={id:uid(),date:l?l.date:firstAllowed(fmt(...today())),teams:[],slot:l?l.slot:'',min:90,type:''};fixSlot(o)}
+ if(k==='t')o={id:uid(),name:'',level:'',cap:'',kit:'',file:null,players:[]};
+ DR={k,isNew:true,o};showEdit()}
+function setFd(el){const f=el.dataset.fd;if(!f||!DR)return'';const[fld,i,j]=f.split(':'),o=DR.o;
+ if(fld==='s')o.s[+i][+j]=el.value;else if(fld==='min')o.min=+el.value||0;else o[fld]=el.value;return fld}
+const syncDraft=()=>{document.querySelectorAll('#modal [data-fd]').forEach(setFd);if(DR&&DR.k==='t')document.querySelectorAll('#modal [data-pl]').forEach(el=>{const[i,f]=el.dataset.pl.split(':'),q=DR.o.players[+i];if(q)q[f]=f==='no'?en(el.value):el.value})};
+const SZ=['','S','M','L','XL','2XL','3XL'];
+function fileToAtt(f,cb){if(/^image\//.test(f.type)){const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb({n:f.name,d:c.toDataURL('image/jpeg',.75)})};im.onerror=()=>toast('تصویر خوانده نشد');im.src=u}
+ else if(f.size<1200000){const r=new FileReader();r.onload=()=>cb({n:f.name,d:r.result});r.readAsDataURL(f)}else toast('حجم فایل بیشتر از 1.2 مگابایت است')}
+document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='numeric'&&/[۰-۹٠-٩]/.test(t.value))t.value=en(t.value)});
+$('modal').addEventListener('change',e=>{const f=setFd(e.target);if(f!=='slot'||!DR||DR.k==='t')return;
+ const s=S.slots.find(x=>slotLabel(x)===DR.o.slot);
+ if(s&&s.day&&s.day!==dayName(DR.o.date)){let d=DR.o.date||fmt(...today());for(let i=0;i<8&&dayName(d)!==s.day;i++)d=nextDay(d);DR.o.date=d}
+ if(DR.k==='p'){const mm=slotMin(DR.o.slot);if(mm)DR.o.min=mm}
+ showEdit()});
+function commitEdit(){syncDraft();const{k,o,isNew}=DR;
+ if(k==='t'){o.name=String(o.name).trim();if(!o.name){toast('نام تیم را وارد کنید');return}o.players=(o.players||[]).filter(q=>q.name.trim()).map(q=>({...q,name:q.name.trim()}));if(!o.players.some(q=>q.id===o.cap))o.cap=''}
+ const L=k==='m'?S.matches:k==='p'?S.practices:S.teams,i=L.findIndex(x=>x.id===o.id);
+ if(i>=0)L[i]=o;else L.push(o);
+ if(k==='p')S.practices.sort(dcmp);
+ const act=DR.act;save();DR=null;closeM();
+ if(act==='pp')postpone(o.id);else if(act==='ub')undoPP(o.id);
+ if(act)render()}
+function showEdit(){back=null;const{k,o,isNew}=DR,fl=(l,h)=>`<div class="fl"><label>${l}</label>${h}</div>`;let h='';
+ const dbtn=d=>`<button class="d" data-pd="1">${d?fd(d):'انتخاب تاریخ'}</button>`;
+ if(k==='m'){
+  const si=j=>fl('ست '+(j+1),`<span dir="ltr"><input class="sn" type="number" inputmode="numeric" value="${esc(o.s[j][0])}" data-fd="s:${j}:0"> - <input class="sn" type="number" inputmode="numeric" value="${esc(o.s[j][1])}" data-fd="s:${j}:1"></span>`);
+  const tg=`<div class="tg"><div><div class="mut" style="padding:2px">تیم اول</div><select data-fd="a">${tOpts(o.a)}</select></div><div><div class="mut" style="padding:2px">تیم دوم</div><select data-fd="b">${tOpts(o.b)}</select></div>${[0,1,2].map(j=>[0,1].map(i=>`<label class="sc"><span>ست ${j+1}</span><input type="number" inputmode="numeric" value="${esc(o.s[j][i])}" data-fd="s:${j}:${i}"></label>`).join('')).join('')}</div>`;
+  h=`<b>${isNew?'بازی جدید':'ویرایش بازی '+(S.matches.findIndex(x=>x.id===o.id)+1)}</b>`+fl('تاریخ',dbtn(o.date))+fl('ترتیب',`<select data-fd="order">${optsOf(['','اول','دوم'],o.order)}</select>`)+fl('سانس',`<select data-fd="slot">${sOpts(o.slot,o.date)}</select>`)+tg
+   +(isNew?'':`<div class="r" style="margin-top:8px"><button class="b o${DR.act==='pp'?' sel':''}" data-pp="1">تعویق به سانس بعدی</button><button class="b o${DR.act==='ub'?' sel':''}" data-ub="1"${S.pp.some(x=>x.id===o.id)?'':' disabled'}>برگشت به جای خود</button></div><p class="mut" style="padding:4px">${DR.act==='pp'?'✓ تعویق انتخاب شد؛ بعد از زدن «تأیید» اعمال می‌شود (با «لغو» انصراف می‌دهی).':DR.act==='ub'?'✓ برگشت انتخاب شد؛ بعد از زدن «تأیید» اعمال می‌شود (با «لغو» انصراف می‌دهی).':'تعویق: این بازی به روز و سانس بعدی می‌رود و بازی اول آن سانس می‌شود؛ ردیف‌های بعدی به‌ترتیب پشت سرش تا آخر جدول جلو می‌روند. بعد از «تأیید» اعمال می‌شود.'}</p>`)}
+ if(k==='p'){
+  h=`<b>${isNew?'جلسه جدید':'ویرایش جلسه '+(S.practices.findIndex(x=>x.id===o.id)+1)}</b>`+fl('تاریخ',dbtn(o.date))+fl('تیم‌ها',`<button class="d" data-pt="1">${o.teams.length?esc(o.teams.map(nm).join(' / ')):'انتخاب تیم‌ها'}</button>`)+fl('سانس',`<select data-fd="slot">${sOpts(o.slot,o.date)}</select>`)+fl('دقیقه',`<input type="number" inputmode="numeric" value="${esc(o.min)}" data-fd="min">`)+fl('نوع جلسه',`<input value="${esc(o.type)}" data-fd="type" placeholder="مثلاً حرفه‌ای">`)}
+ if(k==='t'){o.players=o.players||[];const isImg=o.file&&/^data:image/.test(o.file.d);
+  h=`<b>${isNew?'تیم جدید':'ویرایش تیم'}</b>`+fl('نام تیم',`<input value="${esc(o.name)}" data-fd="name" placeholder="نام تیم را بنویسید">`)+fl('سطح',`<select data-fd="level">${optsOf(['','حرفه‌ای','آماتور'],o.level)}</select>`)
+  +`<b>بازیکن‌ها (شماره، نام، سایز لباس)</b><div class="mut" style="text-align:right;padding:2px 0">کاپیتان را با ستاره ☆ کنار نامش انتخاب کنید.</div>${o.players.map((q,i)=>`<div class="pr"><input data-pl="${i}:no" inputmode="numeric" placeholder="#" value="${esc(q.no)}"><input data-pl="${i}:name" placeholder="نام بازیکن" value="${esc(q.name)}"><select data-pl="${i}:sz">${SZ.map(z=>`<option value="${z}"${z===(q.sz||'')?' selected':''}>${z||'سایز'}</option>`).join('')}</select><button class="x" data-cp="${i}">${q.id===o.cap?'⭐':'☆'}</button><button class="x" style="color:var(--bad)" data-pr="${i}">✕</button></div>`).join('')}<div class="r"><button class="b o" data-ap="1">+ بازیکن</button></div>`
+  +fl('لباس انتخابی',`<input value="${esc(o.kit||'')}" data-fd="kit" placeholder="مثلاً مدل 2، رنگ آبی">`)
+  +`<div class="att"><b>فایل انتخاب لباس</b><div class="mut" style="text-align:right;padding:2px 0">عکس یا PDF کاتالوگ لباس را پیوست کنید تا کاپیتان مدل را انتخاب کند.</div>${o.file?(isImg?`<img src="${o.file.d}">`:'')+`<div>📎 ${esc(o.file.n)} <button class="x" style="color:var(--bad)" data-fx="1">✕</button></div>`:''}<input type="file" id="tfile" accept="image/*,.pdf" style="width:100%"></div>`}
+ M(`<div class="cal">${h}<div class="r" style="margin-top:12px"><button class="b" data-ok="1">تأیید</button><button class="b o" data-cancel="1">لغو</button></div></div>`);
+ if(k==='t'&&$('tfile'))$('tfile').onchange=e=>{const f=e.target.files[0];if(!f)return;syncDraft();fileToAtt(f,a=>{DR.o.file=a;showEdit()})};
+ mh=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.ap){syncDraft();o.players.push({id:uid(),no:'',name:'',sz:''});showEdit();return}
+  if(d.cp!==undefined){syncDraft();const id=o.players[+d.cp].id;o.cap=o.cap===id?'':id;showEdit();return}
+  if(d.pr!==undefined){syncDraft();o.players.splice(+d.pr,1);showEdit();return}
+  if(d.fx){syncDraft();o.file=null;showEdit();return}
+  if(d.ok){commitEdit();return}
+  if(d.cancel){DR=null;closeM();return}
+  if(d.pd){syncDraft();pick(DR.o.date,v=>{DR.o.date=v;fixSlot(DR.o)},()=>showEdit())}
+  if(d.pt){syncDraft();pickTeams(DR.o,()=>showEdit())}
+  if(d.pp){syncDraft();DR.act=DR.act==='pp'?null:'pp';showEdit()}
+  if(d.ub){syncDraft();DR.act=DR.act==='ub'?null:'ub';showEdit()}}}
+/* ---- auto schedule ---- */
+function genSchedule(start,per,replace){
+ const slots=S.slots.filter(s=>s.day).sort((a,b)=>WD.indexOf(a.day)-WD.indexOf(b.day)||(a.sh*60+a.sm)-(b.sh*60+b.sm));
+ if(!slots.length){toast('اول در تنظیمات برای سانس‌ها روز هفته مشخص کنید');return false}
+ if(S.teams.length<2){toast('حداقل 2 تیم لازم است');return false}
+ if(replace)S.matches=[];
+ const key=(a,b)=>[a,b].sort().join('|'),have=new Set(S.matches.map(g=>key(g.a,g.b))),pairs=[];
+ S.teams.forEach((a,i)=>S.teams.slice(i+1).forEach(b=>{if(!have.has(key(a.id,b.id)))pairs.push([a.id,b.id])}));
+ if(!pairs.length){toast('همه‌ی بازی‌ها قبلاً در برنامه هست');return false}
+ const played={},last={};S.teams.forEach(t=>{played[t.id]=0;last[t.id]=-1});
+ S.matches.forEach(g=>{if(played[g.a]!=null)played[g.a]++;if(played[g.b]!=null)played[g.b]++});
+ let date=parse(start)?start:fmt(...today()),sess=0,guard=0,made=0;
+ while(pairs.length&&guard++<900){
+  const dn=dayName(date);
+  [daySlot(dn)].filter(Boolean).forEach(s=>{if(!pairs.length)return;
+   const lbl=slotLabel(s),ex=S.matches.filter(g=>g.date===date&&g.slot===lbl),busy=new Set();
+   ex.forEach(g=>{busy.add(g.a);busy.add(g.b)});
+   for(let k=ex.length;k<per&&pairs.length;k++){let best=-1,bs=1e12;
+    pairs.forEach((p,i)=>{if(busy.has(p[0])||busy.has(p[1]))return;const sc=(played[p[0]]+played[p[1]])*1000+last[p[0]]+last[p[1]];if(sc<bs){bs=sc;best=i}});
+    if(best<0)break;
+    const p=pairs.splice(best,1)[0];busy.add(p[0]);busy.add(p[1]);
+    S.matches.push({id:uid(),date,order:ORD[k]||'',slot:lbl,a:p[0],b:p[1],s:[['',''],['',''],['','']]});
+    played[p[0]]++;played[p[1]]++;last[p[0]]=sess;last[p[1]]=sess;made++}
+   sess++});
+  date=nextDay(date)}
+ S.matches.sort((a,b)=>mkey(a)-mkey(b));save();
+ toast(made+' بازی در برنامه قرار گرفت'+(pairs.length?` (${pairs.length} بازی جا نشد)`:''));return true}
+function openGen(){back=null;
+ let start=S.matches.length?nextDay(S.matches[S.matches.length-1].date||fmt(...today())):firstAllowed(fmt(...today())),per=2,rep=false;
+ const draw=()=>M(`<div class="cal"><b>ساخت خودکار برنامه بازی‌ها</b>
+  <div class="fl"><label>شروع از</label><button class="d" data-gd="1">${fd(start)}</button></div>
+  <div class="fl"><label>بازی در هر سانس</label><select id="gp">${[1,2,3,4].map(n=>`<option${n===per?' selected':''}>${n}</option>`).join('')}</select></div>
+  ${S.matches.length?`<label class="fl"><span>پاک شدن برنامه فعلی (با نتایج) و ساخت مجدد</span><input type="checkbox" id="gr"${rep?' checked':''} style="flex:none"></label><p class="mut">اگر تیک نزنید، فقط بازی‌هایی که هنوز در برنامه نیستند اضافه می‌شوند.</p>`:''}
+  <p class="mut">هر تیم با همه‌ی تیم‌ها یک بار بازی می‌کند و دو بازی هم‌سانس تیم مشترک ندارند. فقط از سانس‌هایی استفاده می‌شود که روز هفته دارند.</p>
+  <div class="r"><button class="b" data-go="1">ساخت برنامه</button><button class="b o" data-mclose="1">لغو</button></div></div>`);
+ mh=e=>{const t=e.target.closest('button');if(!t)return;
+  per=+$('gp').value;if($('gr'))rep=$('gr').checked;
+  if(t.dataset.gd)pick(start,v=>{if(v)start=v},()=>draw());
+  if(t.dataset.go){if(genSchedule(start,per,rep))closeM()}};draw()}
+const daySlot=dn=>S.slots.find(s=>s.day===dn);
+function nextSess(date){if(!parse(date))return null;let d=date;for(let n=0;n<400;n++){d=nextDay(d);const s=daySlot(dayName(d));if(s)return{date:d,slot:slotLabel(s)}}return null}
+function postpone(id){try{
+ const L=S.matches,X=L.find(g=>g.id===id);if(!X)return false;
+ const free=g=>!res(g).fin,sk=g=>g.date+'|'+g.slot;
+ if(!free(X)){toast('این بازی نتیجه‌ی نهایی دارد و قابل تعویق نیست');return false}
+ if(!parse(X.date)){toast('این بازی تاریخ ندارد؛ اول تاریخ را مشخص کنید');return false}
+ if(!S.slots.some(s=>s.day)){toast('در تنظیمات برای سانس‌ها روز هفته مشخص کنید');return false}
+ const cnt={};L.forEach(g=>cnt[sk(g)]=(cnt[sk(g)]||0)+1);
+ const per=Math.min(ORD.length,Math.max(1,...Object.values(cnt)));
+ /* این بازی و همه‌ی بازی‌های آزادِ بعدی (به ترتیب جدول) */
+ const movers=L.filter(g=>g===X||(free(g)&&parse(g.date)&&mkey(g)>mkey(X))).sort((a,b)=>mkey(a)-mkey(b));
+ const mv=new Set(movers.map(g=>g.id)),fixed=L.filter(g=>!mv.has(g.id));
+ let cur=nextSess(X.date,X.slot);if(!cur){toast('سانس خالی بعدی پیدا نشد؛ در تنظیمات سانس اضافه کنید');return false}
+ const plan=[],put=[];
+ const here=s=>fixed.concat(put).filter(g=>g.date===s.date&&g.slot===s.slot);
+ for(const m of movers){
+  let h=here(cur);
+  while(h.length>=per){cur=nextSess(cur.date,cur.slot);if(!cur){toast('سانس خالی کافی پیدا نشد؛ در تنظیمات سانس اضافه کنید');return false}h=here(cur)}
+  const used=new Set(h.map(g=>g.order)),o=ORD.find(x=>!used.has(x))||ORD[0];
+  const pos={date:cur.date,slot:cur.slot,order:o};plan.push([m,pos]);put.push({...pos})}
+ S.pp.push({id,snap:S.matches.map(g=>[g.id,g.date,g.slot,g.order])});
+ plan.forEach(([m,pos])=>{m.date=pos.date;m.slot=pos.slot;m.order=pos.order});
+ S.matches.sort((a,b)=>mkey(a)-mkey(b));save();
+ toast('بازی به '+fd(X.date)+' ('+X.order+') منتقل شد و '+(movers.length-1)+' بازی بعدی هم به‌ترتیب جلو رفتند');return true
+}catch(e){toast('خطا در تعویق: '+e.message);return false}}
+function undoPP(id){let i=-1;S.pp.forEach((e,k)=>{if(e.id===id)i=k});if(i<0){toast('چیزی برای برگشت نیست');return false}
+ S.pp[i].snap.forEach(([gid,date,slot,order])=>{const g=S.matches.find(x=>x.id===gid);if(g){g.date=date;g.slot=slot;g.order=order}});
+ S.pp.length=i;S.matches.sort((a,b)=>mkey(a)-mkey(b));save();toast('برنامه به حالت قبل از تعویق برگشت');return true}
+/* ---- files ---- */
+async function saveFile(f){try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const COL={t:['نام تیم','سطح','شماره','نام بازیکن','سایز لباس','کاپیتان','لباس انتخابی'],m:['تاریخ','ترتیب بازی','سانس','تیم اول','تیم دوم','ست1 تیم اول','ست1 تیم دوم','ست2 تیم اول','ست2 تیم دوم','ست3 تیم اول','ست3 تیم دوم'],p:['تاریخ','تیم‌های حاضر','ساعت','دقیقه','نوع جلسه']};
+const nz=s=>en(s).replace(/\s+/g,'');
+const FN={t:'teams',m:'matches',p:'practice',s:'standings'};
+function sheets(k){
+ if(k==='t')return[{n:'تیم‌ها',h:COL.t,r:S.teams.flatMap(t=>{const pl=t.players||[];return pl.length?pl.map(q=>[t.name,t.level,q.no,q.name,q.sz||'',q.id===t.cap?'بله':'',t.kit||'']):[[t.name,t.level,'','','','',t.kit||'']]})}];
+ if(k==='m')return[{n:'برنامه و نتایج',h:[...COL.m,'برنده','وضعیت','روز'],r:S.matches.map(g=>{const r=res(g);return[g.date,g.order,g.slot,nm(g.a),nm(g.b),...g.s.flat(),nm(r.w),r.st,dayName(g.date)]})}];
+ if(k==='p')return[{n:'تمرینات',h:[...COL.p,'روز'],r:S.practices.map(p=>[p.date,p.teams.map(nm).join(' / '),p.slot,p.min,p.type,dayName(p.date)])},
+  {n:'خلاصه تیم‌ها',h:['تیم','سطح','تاریخ‌های تمرین','تعداد جلسات','کنترل'],r:S.teams.map(t=>{const ps=S.practices.filter(p=>p.teams.includes(t.id));return[t.name,t.level,ps.map(p=>fd(p.date)).join('، '),ps.length,ps.length===S.need?'تأیید':'بررسی']})}];
+ if(k==='s')return[{n:'رده‌بندی',h:['رتبه','تیم','بازی','برد','باخت','ست +','ست −','معدل ست','پوئن +','پوئن −','معدل پوئن'],r:stats().map((t,i)=>[i+1,t.name,t.p,t.w,t.l,t.sw,t.sl,+t.sr.toFixed(3),t.pw,t.pl,+t.pr.toFixed(3)])}]}
+const exSlot=()=>S.slots[0]?slotLabel(S.slots[0]):'19:30-21:00';
+const TPL={t:()=>[['STORM','حرفه‌ای','10','علی رضایی','L','بله','مدل 2 آبی'],['STORM','حرفه‌ای','7','رضا کریمی','M','','']],m:()=>[['1405/08/23','اول',exSlot(),'NWG','STORM',25,22,10,25,16,14]],p:()=>[['1405/08/02','STORM / topgun',exSlot(),90,'حرفه‌ای']]};
+function xl(list,fn){if(typeof XLSX==='undefined'){toast('کتابخانه اکسل بارگذاری نشده؛ یک بار با اینترنت باز کنید');return}
+ const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+ list.forEach(s=>{const ws=XLSX.utils.aoa_to_sheet([s.h,...s.r]);ws['!cols']=s.h.map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,ws,s.n)});
+ saveFile(new File([XLSX.write(wb,{bookType:'xlsx',type:'array'})],fn,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
+const mapSlot=(l,date)=>{if(!l)return'';const ls=S.slots.map(slotLabel);if(ls.includes(l))return l;const dn=dayName(date),c=S.slots.filter(s=>(!dn||!s.day||s.day===dn)&&tOnly(slotLabel(s))===tOnly(l))[0];return c?slotLabel(c):l};
+const tid=n=>{n=String(n).trim();if(!n)return'';let t=S.teams.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!t){t={id:uid(),name:n,level:'',cap:'',kit:'',file:null,players:[]};S.teams.push(t)}return t.id};
+function importX(k,file){if(typeof XLSX==='undefined'){toast('کتابخانه اکسل بارگذاری نشده؛ یک بار با اینترنت باز کنید');return}
+ const fr=new FileReader();fr.onload=()=>{try{
+  const wb=XLSX.read(fr.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+  const hd=(rows[0]||[]).map(nz),ix=COL[k].map(c=>hd.indexOf(nz(c)));
+  if(k==='t'?ix[0]<0:ix.some(i=>i<0))throw 0;
+  const data=rows.slice(1).filter(r=>r.some(c=>String(c).trim()!=='')),g=(r,i)=>String(r[ix[i]]??'').trim();
+  if(k==='t')data.forEach(r=>{const id=tid(g(r,0));if(!id)return;const t=S.teams.find(x=>x.id===id);t.players=t.players||[];if(g(r,1))t.level=g(r,1);if(g(r,6))t.kit=g(r,6);const n=g(r,3);if(!n)return;
+   let q=t.players.find(x=>x.name===n);if(!q){q={id:uid(),no:'',name:n,sz:''};t.players.push(q)}q.no=en(g(r,2));q.sz=g(r,4).toUpperCase();if(/^(بله|yes|1|x)$/i.test(g(r,5)))t.cap=q.id});
+  if(k==='m'){S.pp=[];S.matches=data.map(r=>({id:uid(),date:normDate(g(r,0)),order:g(r,1),slot:mapSlot(en(g(r,2)),normDate(g(r,0))),a:tid(g(r,3)),b:tid(g(r,4)),s:[[5,6],[7,8],[9,10]].map(([a,b])=>[en(g(r,a)),en(g(r,b))])}))}
+  if(k==='p')S.practices=data.map(r=>({id:uid(),date:normDate(g(r,0)),teams:g(r,1).split(/\s*[\/،,؛;]\s*/).map(tid).filter(Boolean),slot:mapSlot(en(g(r,2)),normDate(g(r,0))),min:+en(g(r,3))||90,type:g(r,4)})).sort(dcmp);
+  save();render();toast('ورود اطلاعات انجام شد ('+data.length+' ردیف)')}catch(e){toast('فایل با قالب جور نیست؛ «دریافت قالب» را بزنید')}};
+ fr.readAsArrayBuffer(file)}
+function commitSlots(){const old=new Map(S.slots.map(s=>[s.id,slotLabel(s)])),map=new Map();
+ SDR.forEach(s=>{const o=old.get(s.id),n=slotLabel(s);if(o!==undefined&&o!==n)map.set(o,n)});
+ S.matches.forEach(g=>{if(map.has(g.slot))g.slot=map.get(g.slot)});S.practices.forEach(p=>{if(map.has(p.slot))p.slot=map.get(p.slot)});
+ S.slots=SDR;SDR=null;save();render();toast('سانس‌ها ذخیره شد')}
+/* ---- events ---- */
+let impK='';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on')});
+document.addEventListener('click',e=>{
+ const mo=$('modal');if(mo.contains(e.target)){if(e.target.closest('[data-mclose]')){closeM();return}if(e.target===mo)return;if(mh)mh(e);return}
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.ed){const[k,id]=d.ed.split(':');startEdit(k,id)}
+ if(d.gen)openGen();
+ if(d.add==='t'||d.add==='m'||d.add==='p')startNew(d.add);
+ const stage=()=>(SDR||(SDR=S.slots.map(s=>({...s}))));
+ if(d.add==='s'){stage().push({id:uid(),day:'',sh:18,sm:0,eh:19,em:30});render()}
+ if(d.st){const[id,f,dl]=d.st.split(':'),s=stage().find(x=>x.id===id),mx=f[1]==='h'?24:60,step=f[1]==='h'?1:5;s[f]=((s[f]+ +dl*step)%mx+mx)%mx;render()}
+ if(d.scancel){SDR=null;render()}
+ if(d.sok)commitSlots();
+ if(d.del){const[k,id]=d.del.split(':');if(k==='s'){SDR=stage().filter(x=>x.id!==id);render();return}
+  const msg={m:'این بازی حذف شود؟',p:'این جلسه تمرین حذف شود؟',t:'تیم و همه بازی‌ها و تمرین‌هایش حذف شود؟',s:'این سانس حذف شود؟'}[k];
+  confirmDel(msg,()=>{
+   if(k==='m')S.matches=S.matches.filter(x=>x.id!==id);
+   if(k==='p')S.practices=S.practices.filter(x=>x.id!==id);
+   if(k==='s')S.slots=S.slots.filter(x=>x.id!==id);
+   if(k==='t'){S.teams=S.teams.filter(x=>x.id!==id);S.matches=S.matches.filter(g=>g.a!==id&&g.b!==id);S.practices.forEach(p=>p.teams=p.teams.filter(x=>x!==id))}})}
+ if(d.bk==='reset')confirmDel('همه اطلاعات (تیم‌ها، بازی‌ها، تمرینات) پاک شود؟',()=>{S=norm({})});
+ if(d.imp){impK=d.imp;$('xf').click()}
+ if(d.exp)xl(sheets(d.exp),`volley-${FN[d.exp]}-${ds()}.xlsx`);
+ if(d.tpl)xl([{n:'قالب',h:COL[d.tpl],r:TPL[d.tpl]()}],`volley-${FN[d.tpl]}-template.xlsx`);
+ if(d.bk==='exp')saveFile(new File([JSON.stringify(S)],`volley-backup-${ds()}.json`,{type:'application/json'}));
+ if(d.bk==='imp')$('jf').click()});
+document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;
+
+ if(t.dataset.sd){if(!SDR)SDR=S.slots.map(s=>({...s}));SDR.find(x=>x.id===t.dataset.sd).day=t.value;render();return}
+ if(!f)return;const[k]=f.split(':');
+ if(k==='x'){S.need=Math.max(1,+t.value||4);save();render()}});
+$('xf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importX(impK,f)};
+$('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.teams)throw 0;S=norm(d);save();render();toast('بازیابی انجام شد')}catch(x){toast('فایل پشتیبان معتبر نیست')}};r.readAsText(f)};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

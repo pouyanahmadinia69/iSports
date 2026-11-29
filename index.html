@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iSport</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fdd23c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="iSport">
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--bg:#fffaf0;--card:#fffefa;--ink:#35290f;--mut:#8a7648;--pri:#fdd23c;--line:#f0e5c8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{background:var(--pri);padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:28px;letter-spacing:.5px}header p{margin:4px 0 0;font-size:14px;color:#5a4a1f}
+main{max-width:560px;margin:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+a.c{display:block;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:var(--card);line-height:0;box-shadow:0 2px 8px rgba(53,41,15,.12)}
+a.c:active{opacity:.85}
+a.c{aspect-ratio:1}a.c img{display:block;width:100%;height:100%;object-fit:cover}
+div.c{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;border:2px dashed var(--line);border-radius:14px;color:var(--mut);font-size:16px}
+div.c b{font-size:34px;font-weight:400;line-height:1}
+</style>
+</head>
+<body>
+<header><h1>iSport</h1><p>انتخاب ورزش</p></header>
+<main id="g"></main>
+<script>
+/* برای افزودن ورزش جدید: یک پوشه بسازید، یک عکس بنر در پوشه‌ی img بگذارید و یک خط به این لیست اضافه کنید */
+const SPORTS=[
+ {name:'Volleyball',img:'img/volleyball.jpg',path:'volleyball/'},
+ {name:'Football',img:'img/football.jpg',path:'football/'}
+];
+document.getElementById('g').innerHTML=SPORTS.map(s=>`<a class="c" href="${s.path}" aria-label="${s.name}"><img src="${s.img}" alt="${s.name}"></a>`).join('')+'<div class="c"><b>+</b>ورزش جدید (به‌زودی)</div>';
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

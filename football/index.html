@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لیگ فوتبال</title>
+<meta name="theme-color" content="#2fb26a">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<style>
+:root{--bg:#f3faf5;--card:#fff;--ink:#12301f;--mut:#5f7d6b;--pri:#2fb26a;--line:#d8eadf;--row:#eef8f1;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:10px;background:var(--pri);color:#fff;padding:14px 16px;font-size:20px;font-weight:700}
+header a{color:#fff;text-decoration:none;font-size:14px;font-weight:400;margin-inline-start:auto}
+nav{display:flex;background:var(--card);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{flex:1;padding:12px 2px;border:0;background:none;color:var(--mut);font:inherit;font-size:13px;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav button.on{color:var(--ink);border-color:var(--pri);font-weight:700}
+main{padding:12px;max-width:1100px;margin:auto}
+section{display:none}section.on{display:block}
+h3{margin:14px 0 8px;font-size:16px}
+.card{background:var(--card);border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid var(--line)}
+.wrap{overflow-x:auto;border-radius:10px;border:1px solid var(--line);margin-bottom:10px}
+table{border-collapse:collapse;width:100%;background:var(--card);text-align:center;font-size:14px}
+th{background:var(--pri);color:#fff;padding:9px 6px;white-space:nowrap;font-size:13px}
+td{padding:8px 6px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:nth-child(even) td{background:var(--row)}
+td.t{font-weight:700;text-align:right}
+input,select,textarea,button.b{font:inherit;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button.b{background:var(--pri);color:#fff;border:0;font-weight:700;font-size:14px;padding:9px 12px}
+button.b.o{background:var(--card);color:var(--ink);border:1px solid var(--pri)}
+button.x{background:none;border:0;font-size:18px;padding:4px 8px;color:var(--ink)}button.x.del{color:var(--bad)}
+.r{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.li:first-child{border:0}
+.mut{color:var(--mut);font-size:13px;text-align:center;padding:10px}
+.z{display:inline-block;min-width:22px;padding:1px 6px;border-radius:5px;color:#fff;font-size:12px}
+#modal{position:fixed;inset:0;background:rgba(18,48,31,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.cal{background:var(--card);border-radius:12px;padding:14px;width:100%;max-width:420px;max-height:88vh;overflow:auto}
+.fl{display:flex;align-items:center;gap:8px;margin:8px 0}.fl label{color:var(--mut);font-size:14px;min-width:56px}.fl select,.fl input{flex:1;min-width:0}
+.sc{display:flex;align-items:center;gap:6px;direction:ltr}.sc input{width:70px;text-align:center}
+.ev{display:grid;grid-template-columns:1fr 1fr 56px 30px;gap:4px;margin:6px 0}.ev select,.ev input{width:100%;min-width:0;padding:6px;font-size:14px}.ev .as{grid-column:1/4}
+.pr{display:grid;grid-template-columns:52px 1fr 74px 28px 28px;gap:4px;margin:5px 0}.pr input,.pr select{width:100%;min-width:0;padding:6px;font-size:14px}
+.att{border:1px dashed var(--pri);border-radius:8px;padding:8px;margin:8px 0;font-size:14px}.att img{max-width:100%;max-height:130px;display:block;margin:6px 0;border-radius:6px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.wk span{text-align:center;color:var(--mut);font-size:13px}.ch{display:flex;justify-content:space-between;align-items:center}
+.dd{padding:9px 0;border:0;border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}.dd.on{background:var(--pri);color:#fff;font-weight:700}.dd.td{outline:2px solid var(--pri)}
+button.d{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:14px;color:var(--ink)}
+#toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#12301f;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:30;font-size:14px;max-width:90%}
+</style>
+</head>
+<body>
+<header><img src="logo-dark.png" width="72" height="36" alt="Irancell MTN" style="width:auto;height:36px">لیگ فوتبال<a id="hb" href="../">‹ iSport</a></header>
+<nav><button data-t="st" class="on">رده‌بندی</button><button data-t="mt">برنامه و نتایج</button><button data-t="tm">تیم‌ها</button><button data-t="ss">آمار</button><button data-t="se">تنظیمات</button></nav>
+<main><section id="st" class="on"></section><section id="mt"></section><section id="tm"></section><section id="ss"></section><section id="se"></section></main>
+<div id="modal"></div><div id="toast"></div><input type="file" id="jf" accept=".json" hidden><input type="file" id="xf" accept=".xlsx,.xls" hidden>
+<script>
+const KEY='isport-football-v1',$=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const en=s=>String(s??'').replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
+const p2=n=>String(n).padStart(2,'0');
+/* ---- Jalali ---- */
+function g2j(gy,gm,gd){const g=[0,31,59,90,120,151,181,212,243,273,304,334];let jy;if(gy>1600){jy=979;gy-=1600}else{jy=0;gy-=621}
+ const g2=gm>2?gy+1:gy;let days=365*gy+~~((g2+3)/4)-~~((g2+99)/100)+~~((g2+399)/400)-80+gd+g[gm-1];
+ jy+=33*~~(days/12053);days%=12053;jy+=4*~~(days/1461);days%=1461;if(days>365){jy+=~~((days-1)/365);days=(days-1)%365}
+ let jm,jd;if(days<186){jm=1+~~(days/31);jd=1+days%31}else{jm=7+~~((days-186)/30);jd=1+(days-186)%30}return[jy,jm,jd]}
+function j2g(jy,jm,jd){jy+=1595;let days=-355668+365*jy+~~(jy/33)*8+~~(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);
+ let gy=400*~~(days/146097);days%=146097;if(days>36524){gy+=100*~~(--days/36524);days%=36524;if(days>=365)days++}
+ gy+=4*~~(days/1461);days%=1461;if(days>365){gy+=~~((days-1)/365);days=(days-1)%365}
+ let gd=days+1;const s=[0,31,((gy%4==0&&gy%100!=0)||gy%400==0)?29:28,31,30,31,30,31,31,30,31,30,31];let gm;
+ for(gm=0;gm<13;gm++){if(gd<=s[gm])break;gd-=s[gm]}return[gy,gm,gd]}
+const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const DN=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+const parse=s=>{const m=/^(\d{4})\/(\d{2})\/(\d{2})$/.exec(s||'');return m?[+m[1],+m[2],+m[3]]:null};
+const fmt=(y,m,d)=>`${y}/${p2(m)}/${p2(d)}`;
+const wd=(y,m,d)=>{const g=j2g(y,m,d);return new Date(g[0],g[1]-1,g[2]).getDay()};
+const dayName=s=>{const d=parse(s);return d?DN[wd(...d)]:''};
+const today=()=>{const n=new Date();return g2j(n.getFullYear(),n.getMonth()+1,n.getDate())};
+const mlen=(y,m)=>m<7?31:m<12?30:(g2j(...j2g(y,12,30)).join()===[y,12,30].join()?30:29);
+const dkey=s=>{const d=parse(s);return d?d[0]*10000+d[1]*100+d[2]:99999999};
+const dcmp=(a,b)=>dkey(a.date)-dkey(b.date);
+const ds=()=>{const t=today();return`${t[0]}-${p2(t[1])}-${p2(t[2])}`};
+const normDate=s=>{const m=/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(en(s));return m?fmt(+m[1],+m[2],+m[3]):''};
+const fd=d=>d?`${dayName(d)} ${d}`:'';
+
+let S;try{const d=JSON.parse(localStorage.getItem(KEY));S={teams:d.teams||[],matches:d.matches||[]}}catch(e){S={teams:[],matches:[]}}
+const SZ=['','S','M','L','XL','2XL','3XL'];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('حافظه دستگاه پر است؛ فایل‌های پیوست را کوچک‌تر کنید')}};
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
+const tn=id=>(S.teams.find(t=>t.id===id)||{}).name||'—';
+const pinfo=id=>{for(const t of S.teams){const p=(t.players||[]).find(x=>x.id===id);if(p)return{n:p.name,no:p.no,t:t.name}}return null};
+const done=g=>g.hg!==''&&g.ag!==''&&g.hg!=null&&g.ag!=null;
+/* ---- رده‌بندی: امتیاز ← تفاضل گل ← گل زده ← نتایج رودررو ---- */
+function table(){const m={},fin=S.matches.filter(done);
+ S.teams.forEach(t=>m[t.id]={id:t.id,name:t.name,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+ fin.forEach(g=>{const A=m[g.h],B=m[g.a];if(!A||!B)return;const x=+g.hg,y=+g.ag;A.p++;B.p++;A.gf+=x;A.ga+=y;B.gf+=y;B.ga+=x;
+  if(x>y){A.w++;B.l++;A.pts+=3}else if(x<y){B.w++;A.l++;B.pts+=3}else{A.d++;B.d++;A.pts++;B.pts++}});
+ const arr=Object.values(m);arr.forEach(t=>t.gd=t.gf-t.ga);
+ const h2h=(a,b)=>{let pa=0,pb=0;fin.forEach(g=>{const x=+g.hg,y=+g.ag;let u,v;if(g.h===a.id&&g.a===b.id){u=x;v=y}else if(g.h===b.id&&g.a===a.id){u=y;v=x}else return;if(u>v)pa+=3;else if(u<v)pb+=3;else{pa++;pb++}});return pb-pa};
+ return arr.sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||h2h(a,b)||a.name.localeCompare(b.name))}
+function pstats(){const m={};
+ S.matches.forEach(g=>(g.ev||[]).forEach(e=>{const p=pinfo(e.p);if(!p)return;const o=m[e.p]||(m[e.p]={...p,g:0,a:0,y:0,r:0});if(e.t==='g'){o.g++;const q=e.as&&pinfo(e.as);if(q){const o2=m[e.as]||(m[e.as]={...q,g:0,a:0,y:0,r:0});o2.a++}}if(e.t==='y')o.y++;if(e.t==='r')o.r++}));
+ return Object.values(m)}
+/* ---- نمایش ---- */
+const topList=(arr,k,l)=>{const r=arr.filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]||a.n.localeCompare(b.n));return`<h3>${l}</h3><div class="wrap"><table><thead><tr><th>#</th><th>بازیکن</th><th>تیم</th><th>تعداد</th></tr></thead><tbody>${r.map((x,i)=>`<tr><td>${i+1}</td><td class="t">${esc(x.n)}</td><td>${esc(x.t)}</td><td>${x[k]}</td></tr>`).join('')||'<tr><td colspan="4">هنوز ثبت نشده</td></tr>'}</tbody></table></div>`};
+function render(){
+ const tb=table();
+ $('st').innerHTML=bar('s')+`<div class="wrap"><table><thead><tr>${['#','تیم','بازی','برد','مساوی','باخت','گل زده','گل خورده','تفاضل','امتیاز'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${tb.map((t,i)=>`<tr><td>${i+1}</td><td class="t">${esc(t.name)}</td><td>${t.p}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}</td><td>${t.ga}</td><td dir="ltr">${t.gd>0?'+':''}${t.gd}</td><td><b>${t.pts}</b></td></tr>`).join('')||'<tr><td colspan="10">اول تیم‌ها را اضافه کنید</td></tr>'}</tbody></table></div><p class="mut">برد 3 امتیاز، مساوی 1، باخت 0. ترتیب: امتیاز ← تفاضل گل ← گل زده ← نتیجه رودررو</p>`;
+ const rounds=[...new Set(S.matches.map(g=>g.round))];
+ $('mt').innerHTML=bar('m')+`<div class="r"><button class="b" data-add="m">+ بازی جدید</button><button class="b o" data-gen="1">ساخت خودکار برنامه</button></div>`+(rounds.map(r=>`<h3>هفته ${r}</h3><div class="card">${S.matches.filter(g=>g.round===r).map(g=>`<div class="li"><span>${esc(tn(g.h))} <b dir="ltr">${done(g)?g.hg+' - '+g.ag:'vs'}</b> ${esc(tn(g.a))}${g.date?` <span class="mut">${esc(fd(g.date))}</span>`:''}</span><span><button class="x" data-ed="${g.id}">✎</button><button class="x del" data-del="m:${g.id}">✕</button></span></div>`).join('')}</div>`).join('')||'<p class="mut">بازی‌ای ثبت نشده</p>');
+ $('tm').innerHTML=bar('t')+`<div class="card"><div class="r"><button class="b" data-add="t">+ تیم جدید</button></div>${S.teams.map(t=>{const pl=t.players||[],sz={};pl.forEach(p=>{if(p.sz)sz[p.sz]=(sz[p.sz]||0)+1});const cp=pl.find(p=>p.id===t.cap),m=x=>`<div class="mut" style="text-align:right;padding:1px 0">${x}</div>`;
+  return`<div class="li"><span><b>${esc(t.name)}</b> <span class="mut">${pl.length} بازیکن</span>${cp?m('کاپیتان: '+esc(cp.name)):''}</span><span style="white-space:nowrap"><button class="x" data-et="${t.id}">✎</button><button class="x del" data-del="t:${t.id}">✕</button></span></div>`}).join('')||'<div class="mut">تیمی اضافه نشده</div>'}</div>`;
+ const ps=pstats();
+ $('ss').innerHTML=topList(ps,'g','آقای گل')+topList(ps,'a','پاس گل')+topList(ps,'y','کارت زرد')+topList(ps,'r','کارت قرمز');
+ $('se').innerHTML=`<div class="card"><h3 style="margin-top:0">پشتیبان‌گیری (JSON)</h3><div class="r"><button class="b" data-bk="exp">دریافت نسخه پشتیبان</button><button class="b o" data-bk="imp">بازیابی</button></div><p class="mut">اسم فایل شامل تاریخ شمسی امروز است. بعد از زدن دکمه، از منوی گوشی «Save to Files» را بزنید.</p></div><div class="card"><button class="x del" data-bk="reset" style="border:1px solid var(--bad);border-radius:8px;font-size:14px">پاک کردن همه اطلاعات</button></div>`}
+/* ---- مودال ---- */
+let mh=null,DR=null;
+const M=h=>{$('modal').innerHTML=`<div class="cal">${h}</div>`;$('modal').style.display='flex'};
+const closeM=()=>{$('modal').style.display='none';$('modal').innerHTML='';mh=null;DR=null;render()};
+const fl=(l,h)=>`<div class="fl"><label>${l}</label>${h}</div>`;
+const tOpts=s=>'<option value="">—</option>'+S.teams.map(t=>`<option value="${t.id}"${t.id===s?' selected':''}>${esc(t.name)}</option>`).join('');
+const pOpts=(ids,s)=>'<option value="">—</option>'+ids.map(id=>S.teams.find(t=>t.id===id)).filter(Boolean).map(t=>`<optgroup label="${esc(t.name)}">${(t.players||[]).map(p=>`<option value="${p.id}"${p.id===s?' selected':''}>${esc((p.no?p.no+' - ':'')+p.name)}</option>`).join('')}</optgroup>`).join('');
+function syncM(){if(!DR)return;document.querySelectorAll('#modal [data-f]').forEach(el=>{const[k,i,f]=el.dataset.f.split(':');const v=el.value;if(k==='ev')DR.o.ev[+i][f]=v;else DR.o[k]=v})}
+function pickDate(cur,cb,after){const sel=parse(cur);let[y,m]=sel||today();
+ const draw=()=>{const off=(wd(y,m,1)+1)%7,n=mlen(y,m),td=today();let c='<i></i>'.repeat(off);
+  for(let d=1;d<=n;d++)c+=`<button class="dd${sel&&sel[0]==y&&sel[1]==m&&sel[2]==d?' on':''}${td[0]==y&&td[1]==m&&td[2]==d?' td':''}" data-d="${d}">${d}</button>`;
+  M(`<div class="ch"><button class="x" data-cn="-1">›</button><b>${MN[m-1]} ${y}</b><button class="x" data-cn="1">‹</button></div><div class="cg wk">${['ش','ی','د','س','چ','پ','ج'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cg">${c}</div><div class="r"><button class="b" data-tod="1">امروز</button><button class="b o" data-clr="1">پاک کردن</button><button class="b o" data-back="1">بستن</button></div>`)};
+ mh=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.cn){m+=+d.cn;if(m>12){m=1;y++}if(m<1){m=12;y--}draw()}
+  else if(d.d){cb(fmt(y,m,+d.d));after()}else if(d.tod){cb(fmt(...today()));after()}else if(d.clr){cb('');after()}else if(d.back)after()};draw()}
+function editMatch(g){DR={k:'m',o:g};const o=g;
+ const rows=o.ev.map((e,i)=>`<div class="ev"><select data-f="ev:${i}:t"><option value="g"${e.t==='g'?' selected':''}>⚽ گل</option><option value="y"${e.t==='y'?' selected':''}>🟨 زرد</option><option value="r"${e.t==='r'?' selected':''}>🟥 قرمز</option></select><select data-f="ev:${i}:p">${pOpts([o.h,o.a],e.p)}</select><input data-f="ev:${i}:m" inputmode="numeric" placeholder="دقیقه" value="${esc(e.m)}"><button class="x del" data-rm="${i}">✕</button>${e.t==='g'?`<select class="as" data-f="ev:${i}:as">${pOpts([o.h,o.a],e.as).replace('>—<','>بدون پاس گل<')}</select>`:''}</div>`).join('');
+ M(`<b>${S.matches.some(g=>g.id===o.id)?'ویرایش بازی':'بازی جدید'}</b>`+fl('هفته',`<input data-f="round:" inputmode="numeric" value="${esc(o.round)}">`)+fl('تاریخ',`<button class="d" data-pd="1">${o.date?fd(o.date):'انتخاب تاریخ'}</button>`)+fl('میزبان',`<select data-f="h:">${tOpts(o.h)}</select>`)+fl('میهمان',`<select data-f="a:">${tOpts(o.a)}</select>`)+`<div class="sc" style="margin:10px 0"><input data-f="hg:" inputmode="numeric" value="${esc(o.hg)}"><b>-</b><input data-f="ag:" inputmode="numeric" value="${esc(o.ag)}"></div><b>رویدادها (گل و کارت)</b>${rows}<div class="r"><button class="b o" data-ae="1">+ رویداد</button></div><div class="r"><button class="b" data-ok="1">تأیید</button><button class="b o" data-mclose="1">لغو</button></div>`);
+ mh=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+  if(d.pd){syncM();pickDate(o.date,v=>{o.date=v},()=>editMatch(o))}
+  if(d.ae){syncM();o.ev.push({t:'g',p:'',m:'',as:''});editMatch(o)}
+  if(d.rm!==undefined){syncM();o.ev.splice(+d.rm,1);editMatch(o)}
+  if(d.ok){syncM();if(!o.h||!o.a||o.h===o.a){toast('دو تیم متفاوت انتخاب کنید');return}
+   o.round=+en(o.round)||1;o.hg=o.hg===''?'':+en(o.hg);o.ag=o.ag===''?'':+en(o.ag);o.ev=o.ev.filter(e=>e.p);o.ev.forEach(e=>e.m=en(e.m));
+   const i=S.matches.findIndex(g=>g.id===o.id);if(i>=0)S.matches[i]=o;else S.matches.push(o);S.matches.sort((a,b)=>a.round-b.round);save();closeM()}}}
+$('modal').addEventListener('change',e=>{if(DR&&DR.k==='m'&&/ev:\d+:t/.test(e.target.dataset.f||'')){syncM();editMatch(DR.o)}});
+function editTeam(t0){const isNew=!t0,t=t0?JSON.parse(JSON.stringify(t0)):{id:uid(),name:'',cap:'',kit:'',file:null,players:[]};DR={k:'t'};t.players=t.players||[];
+ const sync=()=>{const g=id=>$(id);if(!g('tname'))return;t.name=g('tname').value;t.kit=g('tkit').value;
+  document.querySelectorAll('#modal [data-p]').forEach(el=>{const[i,f]=el.dataset.p.split(':');t.players[+i][f]=f==='no'?en(el.value):el.value})};
+ const draw=()=>{const isImg=t.file&&/^data:image/.test(t.file.d);
+  M(`<b>${isNew?'تیم جدید':'ویرایش تیم'}</b>`+fl('نام تیم',`<input id="tname" placeholder="نام تیم را بنویسید" value="${esc(t.name)}">`)
+  +`<b>بازیکن‌ها (شماره، نام، سایز لباس)</b><div class="mut" style="text-align:right;padding:2px 0">کاپیتان را با ستاره ☆ کنار نامش انتخاب کنید.</div>${t.players.map((p,i)=>`<div class="pr"><input data-p="${i}:no" inputmode="numeric" placeholder="#" value="${esc(p.no)}"><input data-p="${i}:name" placeholder="نام بازیکن" value="${esc(p.name)}"><select data-p="${i}:sz">${SZ.map(z=>`<option value="${z}"${z===(p.sz||'')?' selected':''}>${z||'سایز'}</option>`).join('')}</select><button class="x" data-cp="${i}">${p.id===t.cap?'⭐':'☆'}</button><button class="x del" data-pr="${i}">✕</button></div>`).join('')}<div class="r"><button class="b o" data-ap="1">+ بازیکن</button></div>`
+  +fl('لباس انتخابی',`<input id="tkit" placeholder="مثلاً مدل 2، رنگ آبی" value="${esc(t.kit)}">`)
+  +`<div class="att"><b>فایل انتخاب لباس</b><div class="mut" style="text-align:right;padding:2px 0">عکس یا PDF کاتالوگ لباس را پیوست کنید تا کاپیتان مدل را انتخاب کند.</div>${t.file?(isImg?`<img src="${t.file.d}">`:'')+`<div>📎 ${esc(t.file.n)} <button class="x del" data-fx="1">✕</button></div>`:''}<input type="file" id="tfile" accept="image/*,.pdf" style="width:100%"></div>`
+  +`<div class="r"><button class="b" data-ok="1">تأیید</button><button class="b o" data-mclose="1">لغو</button></div>`);
+  $('tfile').onchange=e=>{const f=e.target.files[0];if(!f)return;sync();fileToAtt(f,a=>{t.file=a;draw()})}};
+ draw();
+ mh=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+  if(d.ap){sync();t.players.push({id:uid(),no:'',name:'',sz:''});draw()}
+  if(d.cp!==undefined){sync();const id=t.players[+d.cp].id;t.cap=t.cap===id?'':id;draw()}
+  if(d.pr!==undefined){sync();t.players.splice(+d.pr,1);draw()}
+  if(d.fx){sync();t.file=null;draw()}
+  if(d.ok){sync();t.name=t.name.trim();if(!t.name){toast('نام تیم را وارد کنید');return}
+   t.players=t.players.filter(p=>p.name.trim()).map(p=>({...p,name:p.name.trim()}));if(!t.players.some(p=>p.id===t.cap))t.cap='';
+   const k=S.teams.findIndex(x=>x.id===t.id);if(k>=0)S.teams[k]=t;else S.teams.push(t);save();closeM()}}}
+function confirmM(txt,fn){M(`<b>${txt}</b><div class="r" style="margin-top:14px"><button class="b" style="background:var(--bad)" data-yes="1">بله</button><button class="b o" data-mclose="1">انصراف</button></div>`);mh=e=>{if(e.target.closest('[data-yes]')){fn();save();closeM()}}}
+/* ---- ساخت خودکار برنامه (دوره‌ای) ---- */
+function gen(double){const ids=S.teams.map(t=>t.id);if(ids.length<2){toast('حداقل 2 تیم لازم است');return}
+ if(ids.length%2)ids.push(null);const n=ids.length,rounds=[];let r=ids.slice();
+ for(let i=0;i<n-1;i++){const rd=[];for(let j=0;j<n/2;j++){const a=r[j],b=r[n-1-j];if(a&&b)rd.push(i%2?[b,a]:[a,b])}rounds.push(rd);r=[r[0],r[n-1],...r.slice(1,n-1)]}
+ const all=double?[...rounds,...rounds.map(rd=>rd.map(([a,b])=>[b,a]))]:rounds;
+ S.matches=[];all.forEach((rd,i)=>rd.forEach(([h,a])=>S.matches.push({id:uid(),round:i+1,date:'',h,a,hg:'',ag:'',ev:[]})));save();render();toast(S.matches.length+' بازی ساخته شد')}
+/* ---- رویدادها ---- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on')});
+document.addEventListener('click',e=>{const mo=$('modal');
+ if(mo.contains(e.target)){if(e.target.closest('[data-mclose]')){closeM();return}if(e.target===mo)return;if(mh)mh(e);return}
+ const d=e.target.closest('button')?.dataset;if(!d)return;
+ if(d.add==='t')editTeam();
+ if(d.add==='m'){if(S.teams.length<2){toast('اول حداقل 2 تیم اضافه کنید');return}const l=S.matches[S.matches.length-1];editMatch({id:uid(),round:l?l.round:1,date:'',h:'',a:'',hg:'',ag:'',ev:[]})}
+ if(d.ed)editMatch(JSON.parse(JSON.stringify(S.matches.find(g=>g.id===d.ed))));
+ if(d.et)editTeam(S.teams.find(t=>t.id===d.et));
+ if(d.gen){M(`<b>ساخت خودکار برنامه</b><p class="mut" style="text-align:right">برنامه‌ی فعلی پاک و دوباره ساخته می‌شود.</p><div class="r"><button class="b" data-g1="1">یک دوره (همه با همه)</button><button class="b" data-g2="1">رفت‌وبرگشت</button><button class="b o" data-mclose="1">لغو</button></div>`);mh=e=>{const x=e.target.closest('button')?.dataset||{};if(x.g1||x.g2){closeM();gen(!!x.g2)}}}
+ if(d.del){const[k,id]=d.del.split(':');confirmM(k==='m'?'این بازی حذف شود؟':'تیم و همه بازی‌هایش حذف شود؟',()=>{if(k==='m')S.matches=S.matches.filter(g=>g.id!==id);else{S.teams=S.teams.filter(t=>t.id!==id);S.matches=S.matches.filter(g=>g.h!==id&&g.a!==id)}})}
+ if(d.bk==='exp')saveFile(new File([JSON.stringify(S)],'football-backup-'+ds()+'.json',{type:'application/json'}));
+ if(d.imp){impK=d.imp;$('xf').click()}
+ if(d.exp)xl(sheets(d.exp),'football-'+FN[d.exp]+'-'+ds()+'.xlsx');
+ if(d.tpl)xl([{n:'قالب',h:COL[d.tpl],r:TPL[d.tpl]}],'football-'+FN[d.tpl]+'-template.xlsx');
+ if(d.bk==='imp')$('jf').click();
+ if(d.bk==='reset')confirmM('همه اطلاعات پاک شود؟',()=>{S={teams:[],matches:[]}})});
+$('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.teams)throw 0;S={teams:d.teams,matches:d.matches||[]};save();render();toast('بازیابی انجام شد')}catch(x){toast('فایل پشتیبان معتبر نیست')}};r.readAsText(f)};
+function fileToAtt(f,cb){if(/^image\//.test(f.type)){const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb({n:f.name,d:c.toDataURL('image/jpeg',.75)})};im.onerror=()=>toast('تصویر خوانده نشد');im.src=u}
+ else if(f.size<1200000){const r=new FileReader();r.onload=()=>cb({n:f.name,d:r.result});r.readAsDataURL(f)}else toast('حجم فایل بیشتر از 1.2 مگابایت است')}
+document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='numeric'&&/[۰-۹٠-٩]/.test(t.value))t.value=en(t.value)});
+/* ---- اکسل ---- */
+let impK='';const FN={t:'teams',m:'matches',s:'standings'};
+const bar=k=>`<div class="r">${k==='s'?'':`<button class="b" data-imp="${k}">ورود از اکسل</button>`}<button class="b" data-exp="${k}">خروج اکسل</button>${k==='s'?'':`<button class="b o" data-tpl="${k}">دریافت قالب</button>`}</div>`;
+const COL={t:['نام تیم','شماره','نام بازیکن','سایز لباس','کاپیتان','لباس انتخابی'],m:['هفته','تاریخ','میزبان','میهمان','گل میزبان','گل میهمان']};
+const TPL={t:[['STORM','10','علی رضایی','L','بله','مدل 2 آبی']],m:[['1','1405/09/06','STORM','NWG',2,1]]};
+async function saveFile(f){try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function sheets(k){
+ if(k==='t')return[{n:'تیم‌ها',h:COL.t,r:S.teams.flatMap(t=>{const pl=t.players||[];return pl.length?pl.map(p=>[t.name,p.no,p.name,p.sz||'',p.id===t.cap?'بله':'',t.kit||'']):[[t.name,'','','','',t.kit||'']]})}];
+ if(k==='m')return[{n:'برنامه و نتایج',h:COL.m,r:S.matches.map(g=>[g.round,g.date,tn(g.h),tn(g.a),g.hg,g.ag])}];
+ return[{n:'رده‌بندی',h:['رتبه','تیم','بازی','برد','مساوی','باخت','گل زده','گل خورده','تفاضل','امتیاز'],r:table().map((t,i)=>[i+1,t.name,t.p,t.w,t.d,t.l,t.gf,t.ga,t.gd,t.pts])}]}
+function xl(list,fn){if(typeof XLSX==='undefined'){toast('کتابخانه اکسل بارگذاری نشده؛ یک بار با اینترنت باز کنید');return}
+ const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};list.forEach(s=>{const ws=XLSX.utils.aoa_to_sheet([s.h,...s.r]);ws['!cols']=s.h.map(()=>({wch:20}));XLSX.utils.book_append_sheet(wb,ws,s.n)});
+ saveFile(new File([XLSX.write(wb,{bookType:'xlsx',type:'array'})],fn,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}
+const nz=s=>en(s).replace(/\s+/g,'');
+function tid(n){n=String(n).trim();if(!n)return'';let t=S.teams.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!t){t={id:uid(),name:n,cap:'',kit:'',file:null,players:[]};S.teams.push(t)}return t.id}
+function importX(k,file){if(typeof XLSX==='undefined'){toast('کتابخانه اکسل بارگذاری نشده؛ یک بار با اینترنت باز کنید');return}
+ const fr=new FileReader();fr.onload=()=>{try{const wb=XLSX.read(fr.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+  const hd=(rows[0]||[]).map(nz),ix=COL[k].map(c=>hd.indexOf(nz(c)));if(ix.slice(0,k==='t'?3:6).some(i=>i<0))throw 0;
+  const data=rows.slice(1).filter(r=>r.some(c=>String(c).trim()!=='')),g=(r,i)=>ix[i]<0?'':String(r[ix[i]]??'').trim();
+  if(k==='t')data.forEach(r=>{const t=S.teams.find(x=>x.id===tid(g(r,0)));if(g(r,5))t.kit=g(r,5);const n=g(r,2);if(!n)return;
+   let p=t.players.find(x=>x.name===n);if(!p){p={id:uid(),no:'',name:n,sz:''};t.players.push(p)}p.no=en(g(r,1));p.sz=g(r,3).toUpperCase();if(/^(بله|yes|1|x)$/i.test(g(r,4)))t.cap=p.id});
+  if(k==='m')S.matches=data.map(r=>({id:uid(),round:+en(g(r,0))||1,date:normDate(g(r,1)),h:tid(g(r,2)),a:tid(g(r,3)),hg:g(r,4)===''?'':+en(g(r,4)),ag:g(r,5)===''?'':+en(g(r,5)),ev:[]}));
+  save();render();toast('ورود اطلاعات انجام شد ('+data.length+' ردیف)')}catch(e){toast('فایل با قالب جور نیست؛ «دریافت قالب» را بزنید')}};fr.readAsArrayBuffer(file)}
+$('xf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importX(impK,f)};
+render();
+</script>
+</body>
+</html>
