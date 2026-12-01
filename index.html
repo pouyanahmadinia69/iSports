@@ -36,12 +36,13 @@ const SPORTS=[
  {name:'Football',img:'img/football.jpg',path:'football/'}
 ];
 const $=id=>document.getElementById(id),MSG={BADLOGIN:'نام کاربری یا رمز عبور اشتباه است',BADUSER:'نام کاربری فقط حروف انگلیسی، عدد و . _ - است (حداقل 3 حرف)',NOPROFILE:'این حساب فعال نیست یا هنوز تعریف نشده',NOCONFIRM:'تأیید ایمیل خاموش نشده؛ در Supabase گزینه Confirm email را خاموش کنید',NET:'اتصال به سرور برقرار نشد'};
-const msg=e=>MSG[e&&e.message]||'خطا در ارتباط با سرور';
+const esc=t=>String(t).replace(/[<&>]/g,c=>({'<':'&lt;','&':'&amp;','>':'&gt;'}[c]));
+const msg=e=>(MSG[e&&e.message]||'خطا در ارتباط با سرور')+(e&&(e.detail||(!MSG[e.message]&&e.message))?`<br><small dir="ltr" style="display:block;text-align:left;margin-top:4px">${esc(e.detail||e.message)}</small>`:'');
 function cards(p){const ok=p?ISport.sports():SPORTS.map(s=>s.path.replace('/',''));
  $('g').innerHTML=SPORTS.filter(s=>ok.includes(s.path.replace('/',''))).map(s=>`<a class="c" href="${s.path}" aria-label="${s.name}"><img src="${s.img}" alt="${s.name}"></a>`).join('')+(p?'':'<div class="mut">حالت محلی؛ اتصال به سرور تنظیم نشده</div>');
  const u=$('u');if(p){u.style.display='flex';u.innerHTML=`<span>${(p.full_name||p.username)} · ${ISport.roleLabel()}</span><button id="lo">خروج</button>`;$('lo').onclick=async()=>{await ISport.logout();login()}}else u.style.display='none'}
 function login(m){$('u').style.display='none';$('g').innerHTML=`<div class="box"><label>نام کاربری</label><input id="un" autocomplete="username" autocapitalize="off" autocorrect="off"><label>رمز عبور</label><input id="pw" type="password" autocomplete="current-password"><div class="err" id="er">${m||''}</div><button id="go">ورود</button></div>`;
- const go=async()=>{$('er').textContent='';$('go').disabled=true;try{cards(await ISport.login($('un').value,$('pw').value))}catch(e){$('er').textContent=msg(e);$('go').disabled=false}};
+ const go=async()=>{$('er').textContent='';$('go').disabled=true;try{cards(await ISport.login($('un').value,$('pw').value))}catch(e){$('er').innerHTML=msg(e);$('go').disabled=false}};
  $('go').onclick=go;$('pw').onkeydown=e=>{if(e.key==='Enter')go()}}
 (async()=>{if(!ISport.enabled){cards(null);return}try{const p=await ISport.init();p?cards(p):login()}catch(e){login(msg(e))}})();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
