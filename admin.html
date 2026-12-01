@@ -51,13 +51,16 @@ async function draw(note){
  <div class="f" id="rsp"><label>ورزش</label>${sup?'<select id="sp"><option value="volleyball">والیبال</option><option value="football">فوتبال</option></select>':'<b>'+SP[me.sport]+'</b>'}</div>
  <div class="f" id="rtm"><label>تیم</label><select id="tm"></select></div>
  <div class="f" id="rtn"><label>نام تیم جدید</label><input id="tn"></div>
+ <div class="mut" id="thint" style="font-size:12px;color:var(--mut);margin:-2px 0 6px"></div>
  <div class="err" id="er"></div>${note?'<div class="ok">'+esc(note)+'</div>':''}
  <button class="b" id="go">ساخت کاربر</button></div>
  <div class="card"><h3>کاربران (${list.length})</h3>${list.map(p=>row(p)).join('')||'<div>کاربری نیست</div>'}</div>`;
  const sport=()=>sup?$('sp').value:me.sport;
  const sync=()=>{const r=$('rl').value;$('rsp').style.display=r==='super'?'none':'flex';$('rtm').style.display=$('rtn').style.display=r==='user'?'flex':'none';
-  $('tm').innerHTML='<option value="__new">+ تیم جدید</option>'+(teams[sport()]||[]).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
-  $('rtn').style.display=r==='user'&&$('tm').value==='__new'?'flex':'none'};
+  const tl=(teams[sport()]||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+  $('tm').innerHTML='<option value="">— انتخاب تیم —</option>'+tl.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')+'<option value="__new">+ تیم جدید</option>';
+  if(!tl.length)$('tm').value='__new';
+  $('rtn').style.display=r==='user'&&$('tm').value==='__new'?'flex':'none';$('thint').textContent=r==='user'&&!tl.length?'هنوز تیمی روی سرور نیست. تیم جدید بسازید، یا اول توی خود اپ (به‌عنوان مدیر) تیم اضافه کنید تا اینجا دیده شود.':''};
  $('rl').onchange=sync;$('tm').onchange=sync;if(sup)$('sp').onchange=sync;sync();
  $('go').onclick=()=>create(sport);
  $('m').onclick=act}
@@ -71,7 +74,7 @@ async function create(sport){
  if(!ISport.validUser(u))return er('نام کاربری فقط حروف انگلیسی، عدد و . _ - است (حداقل 3 حرف)');
  if(pw.length<6)return er('رمز عبور حداقل 6 کاراکتر باشد');
  let team=null,tname='';
- if(role==='user'){const v=$('tm').value;if(v==='__new'){tname=$('tn').value.trim();if(!tname)return er('نام تیم را بنویسید');team=newId()}else team=v}
+ if(role==='user'){const v=$('tm').value;if(!v)return er('یک تیم انتخاب کنید یا «تیم جدید» را بزنید');if(v==='__new'){tname=$('tn').value.trim();if(!tname)return er('نام تیم را بنویسید');team=newId()}else team=v}
  $('go').disabled=true;let teamMade=false;
  try{
   if(tname){const r=await sb.from('records').insert({sport:sp,kind:'team',id:team,data:{name:tname}});if(r.error)throw r.error;teamMade=true}
@@ -83,7 +86,7 @@ async function create(sport){
   await draw('کاربر «'+u+'» ساخته شد'+(a.data.session?'':'. توجه: تأیید ایمیل در Supabase خاموش نیست و این کاربر نمی‌تواند وارد شود'));
  }catch(e){if(teamMade)await sb.from('records').delete().match({sport:sp,kind:'team',id:team});er(ERR(e));$('go').disabled=false}}
 async function act(e){
- const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,er=t=>{$('er').textContent=t};
+ const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,er=t=>{$('er').textContent=t;alert(t)};
  try{
   if(a==='tg'){const r=await sb.from('profiles').update({active:b.dataset.v!=='true'}).eq('id',id).select('id');if(r.error)throw r.error;if(!r.data.length)throw new Error('اجازه‌ی این کار را ندارید')}
   if(a==='pw'){const p=prompt('رمز جدید (حداقل 6 کاراکتر):');if(!p)return;const r=await sb.rpc('admin_set_password',{target:id,new_pw:p});if(r.error)throw r.error;await draw('رمز تغییر کرد');return}
