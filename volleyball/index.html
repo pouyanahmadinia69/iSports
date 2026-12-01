@@ -6,6 +6,7 @@
 <title>جدول والیبال</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="color-scheme" content="light"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="والیبال"><meta name="theme-color" content="#fdd23c">
+<script src="../config.js"></script><script src="../core.js"></script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
@@ -64,6 +65,9 @@ button.b.o.sel{background:var(--pri);border-color:var(--pri)}
 button:disabled{opacity:.4}
 .pr{display:grid;grid-template-columns:52px 1fr 74px 28px 28px;gap:4px;margin:5px 0}.pr input,.pr select{width:100%;min-width:0;padding:6px;font-size:16px}
 .att{border:1px dashed var(--pri);border-radius:8px;padding:8px;margin:8px 0;font-size:14px}.att img{max-width:100%;max-height:130px;display:block;margin:6px 0;border-radius:6px}
+.ru [data-add],.ru [data-del],.ru [data-imp],.ru [data-exp],.ru [data-tpl],.ru [data-gen],.ru nav button[data-t="se"],.ru #se{display:none!important}
+.ru section:not(#tm) :is(button,select,input,textarea){pointer-events:none}
+.ru #mt [data-ed],.ru #pr [data-ed]{display:none}
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#35290f;color:#fffaf0;padding:10px 16px;border-radius:10px;display:none;z-index:30;font-size:14px;max-width:90%}
 </style>
 </head>
@@ -80,6 +84,8 @@ button:disabled{opacity:.4}
 try{localStorage.removeItem('volley-gh')}catch(e){}
 const KEY='volley-v1',$=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ct=id=>!window.ISport||!ISport.canTeam||ISport.canTeam(id);
+
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const en=s=>String(s??'').replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[–—−]/g,'-');
 const pd=s=>String(s);
@@ -117,7 +123,7 @@ function norm(d){d=d&&typeof d==='object'?d:{};
  d.need=+d.need||4;return d}
 let S;try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=norm({})}
 const sortSlots=()=>S.slots.sort((a,b)=>(a.day?WD.indexOf(a.day):99)-(b.day?WD.indexOf(b.day):99)||(a.sh*60+a.sm)-(b.sh*60+b.sm)||(a.eh*60+a.em)-(b.eh*60+b.em));
-const save=()=>{try{sortSlots();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{sortSlots();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.ISport&&ISport.changed)ISport.changed()};
 const nm=id=>(S.teams.find(t=>t.id===id)||{name:''}).name;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3800)}
 /* ---- compute ---- */
@@ -169,7 +175,7 @@ function render(){
  const sum=S.teams.map(t=>{const ps=S.practices.filter(p=>p.teams.includes(t.id)),n=ps.length;
   return`<tr><td class="t">${esc(t.name)}</td><td>${esc(t.level)}</td><td>${ps.map(p=>`<div>${fd(p.date)}</div>`).join('')}</td><td>${n}</td><td class="${n===S.need?'ok':'no'}">${n===S.need?'✓ تأیید':n<S.need?'ناقص ('+(S.need-n)+' کم)':'اضافه ('+(n-S.need)+' بیشتر)'}</td></tr>`}).join('');
  $('pr').innerHTML=bar('p')+`<h3>برنامه تمرینات</h3><div class="wrap"><table class="w2">${head(['جلسه','تاریخ','روز','تیم‌های حاضر','تعداد','ساعت','دقیقه','نوع جلسه',''])}<tbody>${prow||'<tr><td colspan="9">جلسه‌ای ثبت نشده</td></tr>'}</tbody></table></div><button class="b" data-add="p">+ جلسه جدید</button><h3>خلاصه هر تیم (هر تیم ${S.need} نوبت)</h3><div class="wrap"><table class="w2">${head(['تیم','سطح','تاریخ‌های تمرین','تعداد جلسات','کنترل'])}<tbody>${sum||'<tr><td colspan="5">تیمی نیست</td></tr>'}</tbody></table></div>`;
- $('tm').innerHTML=bar('t')+`<div class="card"><div class="r"><button class="b" data-add="t">+ تیم جدید</button></div>${S.teams.map(t=>{const pl=t.players||[],cp=pl.find(q=>q.id===t.cap);return`<div class="li"><span><b>${esc(t.name)}</b> <span class="mut">${[t.level,pl.length+' بازیکن'].filter(Boolean).join(' · ')}</span>${cp?`<div class="mut" style="text-align:right;padding:1px 0">کاپیتان: ${esc(cp.name)}</div>`:''}</span><span>${acts('t',t.id)}</span></div>`}).join('')||'<div class="mut">تیمی اضافه نشده</div>'}</div>`;
+ $('tm').innerHTML=bar('t')+`<div class="card"><div class="r"><button class="b" data-add="t">+ تیم جدید</button></div>${S.teams.map(t=>{const pl=t.players||[],cp=pl.find(q=>q.id===t.cap);return`<div class="li"><span><b>${esc(t.name)}</b> <span class="mut">${[t.level,pl.length+' بازیکن'].filter(Boolean).join(' · ')}</span>${cp?`<div class="mut" style="text-align:right;padding:1px 0">کاپیتان: ${esc(cp.name)}</div>`:''}</span><span>${ct(t.id)?acts('t',t.id):''}</span></div>`}).join('')||'<div class="mut">تیمی اضافه نشده</div>'}</div>`;
  $('se').innerHTML=`<div class="card"><h3 style="margin-top:0">سانس‌ها (ساعت شروع و پایان)</h3>${(SDR||S.slots).map(s=>`<div class="li" style="flex-wrap:wrap;gap:8px"><select data-sd="${s.id}" style="min-width:110px">${optsOf(['',...WD],s.day)}</select><div dir="ltr" class="tm">${stp(s.id,'sh',s.sh)}<b>:</b>${stp(s.id,'sm',s.sm)}<span class="mut">&nbsp;to&nbsp;</span>${stp(s.id,'eh',s.eh)}<b>:</b>${stp(s.id,'em',s.em)}</div><button class="x" data-del="s:${s.id}">✕</button></div>`).join('')||'<div class="mut">سانسی تعریف نشده</div>'}<div class="r"><button class="b o" data-add="s">+ سانس جدید</button></div>${SDR?'<div class="r"><button class="b" data-sok="1">تأیید</button><button class="b o" data-scancel="1">لغو</button><span class="mut">تغییرات سانس‌ها هنوز اعمال نشده</span></div>':''}<p class="mut">برای هر سانس روز هفته و ساعت را مشخص کنید؛ ساخت خودکار برنامه بازی‌ها فقط از سانس‌هایی که روز دارند استفاده می‌کند. در جدول‌ها، سانس از همین لیست انتخاب می‌شود. دقیقه‌ها با گام 5 تغییر می‌کنند.</p></div><div class="card"><h3 style="margin-top:0">تعداد جلسات تمرین هر تیم</h3><input type="number" inputmode="numeric" value="${S.need}" data-f="x:0:need" style="width:90px"></div><div class="card"><h3 style="margin-top:0">پشتیبان‌گیری (JSON)</h3><div class="r"><button class="b" data-bk="exp">دریافت نسخه پشتیبان</button><button class="b o" data-bk="imp">بازیابی</button></div><p class="mut">اسم فایل شامل تاریخ شمسی امروز است. بعد از زدن دکمه، از منوی گوشی «Save to Files» را بزنید.</p></div><div class="card"><button class="x" data-bk="reset" style="border:1px solid var(--bad);border-radius:8px">پاک کردن همه اطلاعات</button></div>`;
  document.querySelectorAll('.wrap').forEach((w,i)=>w.scrollLeft=sc[i]||0);scrollTo(0,y)}
 /* ---- modal / pickers ---- */
@@ -382,6 +388,13 @@ document.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;
 $('xf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importX(impK,f)};
 $('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();
  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.teams)throw 0;S=norm(d);save();render();toast('بازیابی انجام شد')}catch(x){toast('فایل پشتیبان معتبر نیست')}};r.readAsText(f)};
+const toRec=S=>[...S.teams.flatMap(t=>[{kind:'team',id:t.id,data:{name:t.name,level:t.level}},{kind:'roster',id:t.id,data:{players:t.players||[],cap:t.cap||'',kit:t.kit||'',file:t.file||null}}]),...S.matches.map(g=>({kind:'match',id:g.id,data:g})),...S.practices.map(p=>({kind:'practice',id:p.id,data:p})),...S.slots.map(x=>({kind:'slot',id:x.id,data:x})),{kind:'meta',id:'main',data:{need:S.need,pp:S.pp}}];
+const fromRec=rows=>{const ro={},d={teams:[],matches:[],practices:[],slots:[],pp:[],need:4};rows.forEach(r=>{if(r.kind==='roster')ro[r.id]=r.data});
+ rows.forEach(r=>{const x=r.data;if(r.kind==='team'){const q=ro[r.id]||{};d.teams.push({id:r.id,name:x.name||'',level:x.level||'',cap:q.cap||'',kit:q.kit||'',file:q.file||null,players:q.players||[]})}
+  else if(r.kind==='match')d.matches.push(x);else if(r.kind==='practice')d.practices.push(x);else if(r.kind==='slot')d.slots.push(x);else if(r.kind==='meta'){d.need=x.need||4;d.pp=x.pp||[]}});
+ if(!d.slots.length)d.slots=[{id:'s-def-1',sh:18,sm:0,eh:19,em:30},{id:'s-def-2',sh:19,sm:30,eh:21,em:0}];
+ d.teams.sort((a,b)=>a.name.localeCompare(b.name));return norm(d)};
+if(window.ISport&&ISport.enabled)ISport.attach({sport:'volleyball',key:KEY,get:()=>S,set:v=>{S=v},empty:()=>norm({}),to:toRec,from:fromRec,has:s=>s.teams.length||s.matches.length||s.practices.length,render:()=>render(),toast,busy:()=>$('modal').style.display==='flex'});
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
