@@ -56,12 +56,12 @@ async function draw(note){
  <button class="b" id="go">ساخت کاربر</button></div>
  <div class="card"><h3>کاربران (${list.length})</h3>${list.map(p=>row(p)).join('')||'<div>کاربری نیست</div>'}</div>`;
  const sport=()=>sup?$('sp').value:me.sport;
- const sync=()=>{const r=$('rl').value;$('rsp').style.display=r==='super'?'none':'flex';$('rtm').style.display=$('rtn').style.display=r==='user'?'flex':'none';
-  const tl=(teams[sport()]||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
+ const fill=()=>{const keep=$('tm').value,tl=(teams[sport()]||[]).slice().sort((a,b)=>a.name.localeCompare(b.name));
   $('tm').innerHTML='<option value="">— انتخاب تیم —</option>'+tl.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')+'<option value="__new">+ تیم جدید</option>';
-  if(!tl.length)$('tm').value='__new';
-  $('rtn').style.display=r==='user'&&$('tm').value==='__new'?'flex':'none';$('thint').textContent=r==='user'&&!tl.length?'هنوز تیمی روی سرور نیست. تیم جدید بسازید، یا اول توی خود اپ (به‌عنوان مدیر) تیم اضافه کنید تا اینجا دیده شود.':''};
- $('rl').onchange=sync;$('tm').onchange=sync;if(sup)$('sp').onchange=sync;sync();
+  $('tm').value=(keep==='__new'||tl.some(t=>t.id===keep))?keep:(tl.length?'':'__new')};
+ const show=()=>{const r=$('rl').value,n=(teams[sport()]||[]).length;$('rsp').style.display=r==='super'?'none':'flex';$('rtm').style.display=r==='user'?'flex':'none';
+  $('rtn').style.display=r==='user'&&$('tm').value==='__new'?'flex':'none';$('thint').textContent=r==='user'&&!n?'هنوز تیمی روی سرور نیست. تیم جدید بسازید، یا اول توی خود اپ (به‌عنوان مدیر) تیم اضافه کنید تا اینجا دیده شود.':''};
+ $('rl').onchange=()=>{fill();show()};$('tm').onchange=show;if(sup)$('sp').onchange=()=>{$('tm').value='';fill();show()};fill();show();
  $('go').onclick=()=>create(sport);
  $('m').onclick=act}
 function row(p){const self=p.id===me.id;
