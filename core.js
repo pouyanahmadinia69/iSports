@@ -1,6 +1,8 @@
 /* iSport core: اتصال به Supabase، ورود و نقش‌ها */
 (function(){
 const C=window.ISPORT_CONFIG||{};
+const nu=u=>{u=String(u||'').trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;try{return new URL(u).origin}catch(e){return u}};
+C.url=nu(C.url);C.key=String(C.key||'').trim();   // فقط بخش اصلی آدرس (https://xxxx.supabase.co) نگه داشته می‌شود
 const I=window.ISport={enabled:!!(C.url&&C.key),sb:null,user:null,profile:null};
 const ROLE={super:'مدیر ارشد',manager:'مدیر',user:'کاربر (کاپیتان)'};
 I.roleLabel=()=>ROLE[I.profile&&I.profile.role]||'';
