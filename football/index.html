@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لیگ فوتبال</title>
 <meta name="theme-color" content="#2fb26a">
+<script src="../config.js"></script><script src="../core.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <style>
 :root{--bg:#f3faf5;--card:#fff;--ink:#12301f;--mut:#5f7d6b;--pri:#2fb26a;--line:#d8eadf;--row:#eef8f1;--bad:#b42318}
@@ -43,6 +44,9 @@ button.x{background:none;border:0;font-size:18px;padding:4px 8px;color:var(--ink
 .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.wk span{text-align:center;color:var(--mut);font-size:13px}.ch{display:flex;justify-content:space-between;align-items:center}
 .dd{padding:9px 0;border:0;border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}.dd.on{background:var(--pri);color:#fff;font-weight:700}.dd.td{outline:2px solid var(--pri)}
 button.d{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:14px;color:var(--ink)}
+.ru [data-add],.ru [data-del],.ru [data-imp],.ru [data-exp],.ru [data-tpl],.ru [data-gen],.ru nav button[data-t="se"],.ru #se{display:none!important}
+.ru section:not(#tm) :is(button,select,input,textarea){pointer-events:none}
+.ru #mt [data-ed],.ru #pr [data-ed]{display:none}
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#12301f;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:30;font-size:14px;max-width:90%}
 </style>
 </head>
@@ -54,6 +58,8 @@ button.d{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:
 <script>
 const KEY='isport-football-v1',$=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const ct=id=>!window.ISport||!ISport.canTeam||ISport.canTeam(id);
+
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const en=s=>String(s??'').replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
 const p2=n=>String(n).padStart(2,'0');
@@ -83,7 +89,7 @@ const fd=d=>d?`${dayName(d)} ${d}`:'';
 
 let S;try{const d=JSON.parse(localStorage.getItem(KEY));S={teams:d.teams||[],matches:d.matches||[]}}catch(e){S={teams:[],matches:[]}}
 const SZ=['','S','M','L','XL','2XL','3XL'];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('حافظه دستگاه پر است؛ فایل‌های پیوست را کوچک‌تر کنید')}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('حافظه دستگاه پر است؛ فایل‌های پیوست را کوچک‌تر کنید')}if(window.ISport&&ISport.changed)ISport.changed()};
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
 const tn=id=>(S.teams.find(t=>t.id===id)||{}).name||'—';
 const pinfo=id=>{for(const t of S.teams){const p=(t.players||[]).find(x=>x.id===id);if(p)return{n:p.name,no:p.no,t:t.name}}return null};
@@ -107,7 +113,7 @@ function render(){
  const rounds=[...new Set(S.matches.map(g=>g.round))];
  $('mt').innerHTML=bar('m')+`<div class="r"><button class="b" data-add="m">+ بازی جدید</button><button class="b o" data-gen="1">ساخت خودکار برنامه</button></div>`+(rounds.map(r=>`<h3>هفته ${r}</h3><div class="card">${S.matches.filter(g=>g.round===r).map(g=>`<div class="li"><span>${esc(tn(g.h))} <b dir="ltr">${done(g)?g.hg+' - '+g.ag:'vs'}</b> ${esc(tn(g.a))}${g.date?` <span class="mut">${esc(fd(g.date))}</span>`:''}</span><span><button class="x" data-ed="${g.id}">✎</button><button class="x del" data-del="m:${g.id}">✕</button></span></div>`).join('')}</div>`).join('')||'<p class="mut">بازی‌ای ثبت نشده</p>');
  $('tm').innerHTML=bar('t')+`<div class="card"><div class="r"><button class="b" data-add="t">+ تیم جدید</button></div>${S.teams.map(t=>{const pl=t.players||[],sz={};pl.forEach(p=>{if(p.sz)sz[p.sz]=(sz[p.sz]||0)+1});const cp=pl.find(p=>p.id===t.cap),m=x=>`<div class="mut" style="text-align:right;padding:1px 0">${x}</div>`;
-  return`<div class="li"><span><b>${esc(t.name)}</b> <span class="mut">${pl.length} بازیکن</span>${cp?m('کاپیتان: '+esc(cp.name)):''}</span><span style="white-space:nowrap"><button class="x" data-et="${t.id}">✎</button><button class="x del" data-del="t:${t.id}">✕</button></span></div>`}).join('')||'<div class="mut">تیمی اضافه نشده</div>'}</div>`;
+  return`<div class="li"><span><b>${esc(t.name)}</b> <span class="mut">${pl.length} بازیکن</span>${cp?m('کاپیتان: '+esc(cp.name)):''}</span><span style="white-space:nowrap">${ct(t.id)?`<button class="x" data-et="${t.id}">✎</button>`:''}<button class="x del" data-del="t:${t.id}">✕</button></span></div>`}).join('')||'<div class="mut">تیمی اضافه نشده</div>'}</div>`;
  const ps=pstats();
  $('ss').innerHTML=topList(ps,'g','آقای گل')+topList(ps,'a','پاس گل')+topList(ps,'y','کارت زرد')+topList(ps,'r','کارت قرمز');
  $('se').innerHTML=`<div class="card"><h3 style="margin-top:0">پشتیبان‌گیری (JSON)</h3><div class="r"><button class="b" data-bk="exp">دریافت نسخه پشتیبان</button><button class="b o" data-bk="imp">بازیابی</button></div><p class="mut">اسم فایل شامل تاریخ شمسی امروز است. بعد از زدن دکمه، از منوی گوشی «Save to Files» را بزنید.</p></div><div class="card"><button class="x del" data-bk="reset" style="border:1px solid var(--bad);border-radius:8px;font-size:14px">پاک کردن همه اطلاعات</button></div>`}
@@ -208,6 +214,11 @@ function importX(k,file){if(typeof XLSX==='undefined'){toast('کتابخانه �
   if(k==='m')S.matches=data.map(r=>({id:uid(),round:+en(g(r,0))||1,date:normDate(g(r,1)),h:tid(g(r,2)),a:tid(g(r,3)),hg:g(r,4)===''?'':+en(g(r,4)),ag:g(r,5)===''?'':+en(g(r,5)),ev:[]}));
   save();render();toast('ورود اطلاعات انجام شد ('+data.length+' ردیف)')}catch(e){toast('فایل با قالب جور نیست؛ «دریافت قالب» را بزنید')}};fr.readAsArrayBuffer(file)}
 $('xf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importX(impK,f)};
+const toRec=S=>[...S.teams.flatMap(t=>[{kind:'team',id:t.id,data:{name:t.name}},{kind:'roster',id:t.id,data:{players:t.players||[],cap:t.cap||'',kit:t.kit||'',file:t.file||null}}]),...S.matches.map(g=>({kind:'match',id:g.id,data:g}))];
+const fromRec=rows=>{const ro={},d={teams:[],matches:[]};rows.forEach(r=>{if(r.kind==='roster')ro[r.id]=r.data});
+ rows.forEach(r=>{if(r.kind==='team'){const q=ro[r.id]||{};d.teams.push({id:r.id,name:r.data.name||'',cap:q.cap||'',kit:q.kit||'',file:q.file||null,players:q.players||[]})}else if(r.kind==='match')d.matches.push(r.data)});
+ d.teams.sort((a,b)=>a.name.localeCompare(b.name));d.matches.sort((a,b)=>a.round-b.round);return d};
+if(window.ISport&&ISport.enabled)ISport.attach({sport:'football',key:KEY,get:()=>S,set:v=>{S=v},empty:()=>({teams:[],matches:[]}),to:toRec,from:fromRec,has:s=>s.teams.length||s.matches.length,render:()=>render(),toast,busy:()=>$('modal').style.display==='flex'});
 render();
 </script>
 </body>
