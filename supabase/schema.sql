@@ -25,6 +25,11 @@ create table if not exists public.records (
 alter table public.profiles enable row level security;
 alter table public.records  enable row level security;
 
+-- دسترسی جدول‌ها برای کاربران واردشده (بدون این خط خطای permission denied می‌آید)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.profiles to authenticated;
+grant select, insert, update, delete on public.records  to authenticated;
+
 create or replace function public.me_role()  returns text language sql stable security definer set search_path = public as $$ select role    from public.profiles where id = auth.uid() and active $$;
 create or replace function public.me_sport() returns text language sql stable security definer set search_path = public as $$ select sport   from public.profiles where id = auth.uid() and active $$;
 create or replace function public.me_team()  returns text language sql stable security definer set search_path = public as $$ select team_id from public.profiles where id = auth.uid() and active $$;
@@ -64,6 +69,34 @@ create policy r_upd on public.records for update to authenticated
          or (sport = public.me_sport() and (public.me_role() = 'manager' or (kind in ('team','roster') and id = public.me_team()))));
 create policy r_del on public.records for delete to authenticated
   using (public.me_role() = 'super' or (public.me_role() = 'manager' and sport = public.me_sport()));
+
+-- ===== توابع مدیریتی: تغییر رمز و حذف کاربر (فقط مدیر ارشد، یا مدیرِ همان ورزش برای کاربرانش) =====
+create or replace function public.admin_set_password(target uuid, new_pw text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare t public.profiles;
+begin
+  select * into t from public.profiles where id = target;
+  if t.id is null then raise exception 'not found'; end if;
+  if not (public.me_role() = 'super' or (public.me_role() = 'manager' and t.role = 'user' and t.sport = public.me_sport())) then raise exception 'denied'; end if;
+  if length(coalesce(new_pw,'')) < 6 then raise exception 'short password'; end if;
+  update auth.users set encrypted_password = crypt(new_pw, gen_salt('bf')), updated_at = now() where id = target;
+end $$;
+
+create or replace function public.admin_delete_user(target uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare t public.profiles;
+begin
+  select * into t from public.profiles where id = target;
+  if t.id is null then raise exception 'not found'; end if;
+  if target = auth.uid() then raise exception 'cannot delete yourself'; end if;
+  if not (public.me_role() = 'super' or (public.me_role() = 'manager' and t.role = 'user' and t.sport = public.me_sport())) then raise exception 'denied'; end if;
+  delete from auth.users where id = target;   -- پروفایل هم خودکار حذف می‌شود
+end $$;
+
+revoke execute on function public.admin_set_password(uuid, text) from public, anon;
+revoke execute on function public.admin_delete_user(uuid) from public, anon;
+grant  execute on function public.admin_set_password(uuid, text) to authenticated;
+grant  execute on function public.admin_delete_user(uuid) to authenticated;
 
 -- ===== ساخت اولین مدیر ارشد =====
 -- اول در Authentication > Users یک کاربر با ایمیل admin@isport.app بسازید (گزینه‌ی Auto Confirm User روشن)، بعد این را اجرا کنید:
