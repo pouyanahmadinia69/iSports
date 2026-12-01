@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مدیریت کاربران | iSport</title>
+<meta name="theme-color" content="#fdd23c">
+<style>
+:root{--bg:#fffaf0;--card:#fffefa;--ink:#35290f;--mut:#8a7648;--pri:#fdd23c;--line:#f0e5c8;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:10px;background:var(--pri);padding:14px 16px;font-size:20px;font-weight:700}
+header a{margin-inline-start:auto;color:var(--ink);text-decoration:none;font-size:14px;font-weight:400}
+main{max-width:760px;margin:auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h3{margin:0 0 10px;font-size:16px}
+.f{display:flex;align-items:center;gap:8px;margin:8px 0}.f label{min-width:78px;color:var(--mut);font-size:14px}
+input,select,button{font:inherit;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.f input,.f select{flex:1;min-width:0}.ltr{direction:ltr;text-align:left}
+button.b{background:var(--pri);border:0;font-weight:700;font-size:15px;padding:10px 14px}button.s{font-size:13px;padding:5px 9px;background:var(--card)}button.s.d{color:var(--bad)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:6px 0}.ok{color:#146c2e;font-size:14px;margin:6px 0}
+.u{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.u:first-of-type{border:0}
+.u small{color:var(--mut);display:block;margin-top:2px}.x{opacity:.55}.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+</style>
+</head>
+<body>
+<header>مدیریت کاربران<a href="./">‹ iSport</a></header>
+<main id="m"><div class="card">در حال بارگذاری...</div></main>
+<script src="config.js"></script><script src="core.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=t=>String(t??'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const RL={super:'مدیر ارشد',manager:'مدیر',user:'کاربر (کاپیتان)'},SP={volleyball:'والیبال',football:'فوتبال'};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let me=null,teams={},sb=null;
+const teamName=(sp,id)=>((teams[sp]||[]).find(t=>t.id===id)||{}).name||id||'';
+async function start(){
+ if(!ISport.enabled){$('m').innerHTML='<div class="card">اتصال به سرور تنظیم نشده است.</div>';return}
+ try{me=await ISport.init();if(!me||me.role==='user'){location.replace('./');return}sb=ISport.sb;await draw()}
+ catch(e){$('m').innerHTML='<div class="card err">خطا در ارتباط با سرور<br><small dir="ltr">'+esc(e.message)+'</small></div>'}}
+async function loadAll(){
+ teams={};let r=await sb.from('records').select('sport,id,data').eq('kind','team');if(r.error)throw r.error;
+ (r.data||[]).forEach(x=>{(teams[x.sport]=teams[x.sport]||[]).push({id:x.id,name:(x.data&&x.data.name)||x.id})});
+ r=await sb.from('profiles').select('*').order('created_at');if(r.error)throw r.error;return r.data||[]}
+async function draw(note){
+ const list=await loadAll(),sup=me.role==='super';
+ $('m').innerHTML=`<div class="card"><h3>ساخت کاربر جدید</h3>
+ <div class="f"><label>نام کاربری</label><input id="un" class="ltr" autocapitalize="off" autocorrect="off" placeholder="مثلاً captain1"></div>
+ <div class="f"><label>رمز عبور</label><input id="pw" class="ltr" placeholder="حداقل 6 کاراکتر"></div>
+ <div class="f"><label>نام نمایشی</label><input id="fn" placeholder="مثلاً علی رضایی"></div>
+ <div class="f"><label>نقش</label><select id="rl">${sup?'<option value="manager">مدیر ورزش</option><option value="user">کاربر (کاپیتان)</option><option value="super">مدیر ارشد</option>':'<option value="user">کاربر (کاپیتان)</option>'}</select></div>
+ <div class="f" id="rsp"><label>ورزش</label>${sup?'<select id="sp"><option value="volleyball">والیبال</option><option value="football">فوتبال</option></select>':'<b>'+SP[me.sport]+'</b>'}</div>
+ <div class="f" id="rtm"><label>تیم</label><select id="tm"></select></div>
+ <div class="f" id="rtn"><label>نام تیم جدید</label><input id="tn"></div>
+ <div class="err" id="er"></div>${note?'<div class="ok">'+esc(note)+'</div>':''}
+ <button class="b" id="go">ساخت کاربر</button></div>
+ <div class="card"><h3>کاربران (${list.length})</h3>${list.map(p=>row(p)).join('')||'<div>کاربری نیست</div>'}</div>`;
+ const sport=()=>sup?$('sp').value:me.sport;
+ const sync=()=>{const r=$('rl').value;$('rsp').style.display=r==='super'?'none':'flex';$('rtm').style.display=$('rtn').style.display=r==='user'?'flex':'none';
+  $('tm').innerHTML='<option value="__new">+ تیم جدید</option>'+(teams[sport()]||[]).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  $('rtn').style.display=r==='user'&&$('tm').value==='__new'?'flex':'none'};
+ $('rl').onchange=sync;$('tm').onchange=sync;if(sup)$('sp').onchange=sync;sync();
+ $('go').onclick=()=>create(sport);
+ $('m').onclick=act}
+function row(p){const self=p.id===me.id;
+ return `<div class="u ${p.active?'':'x'}"><div><b>${esc(p.full_name||p.username)}</b> <span dir="ltr">(${esc(p.username)})</span><small>${RL[p.role]}${p.sport?' · '+SP[p.sport]:''}${p.team_id?' · تیم: '+esc(teamName(p.sport,p.team_id)):''}${p.active?'':' · غیرفعال'}</small></div>
+ ${self?'<small>شما</small>':`<div class="acts"><button class="s" data-a="tg" data-id="${p.id}" data-v="${p.active}">${p.active?'غیرفعال کردن':'فعال کردن'}</button><button class="s" data-a="pw" data-id="${p.id}">تغییر رمز</button><button class="s d" data-a="rm" data-id="${p.id}">حذف</button></div>`}</div>`}
+const ERR=e=>/already|registered/i.test(e.message)?'این نام کاربری قبلاً ساخته شده است':/function .*not found|schema cache/i.test(e.message)?'توابع مدیریتی در Supabase نصب نیستند؛ فایل schema.sql را دوباره اجرا کنید':(e.message||'خطا');
+async function create(sport){
+ const er=t=>{$('er').textContent=t||''};er();
+ const u=$('un').value.trim().toLowerCase(),pw=$('pw').value,fn=$('fn').value.trim(),role=$('rl').value,sp=role==='super'?null:sport();
+ if(!ISport.validUser(u))return er('نام کاربری فقط حروف انگلیسی، عدد و . _ - است (حداقل 3 حرف)');
+ if(pw.length<6)return er('رمز عبور حداقل 6 کاراکتر باشد');
+ let team=null,tname='';
+ if(role==='user'){const v=$('tm').value;if(v==='__new'){tname=$('tn').value.trim();if(!tname)return er('نام تیم را بنویسید');team=newId()}else team=v}
+ $('go').disabled=true;let teamMade=false;
+ try{
+  if(tname){const r=await sb.from('records').insert({sport:sp,kind:'team',id:team,data:{name:tname}});if(r.error)throw r.error;teamMade=true}
+  const C=window.ISPORT_CONFIG,tmp=window.supabase.createClient(C.url,C.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'isport-tmp'}});
+  const a=await tmp.auth.signUp({email:ISport.mail(u),password:pw});if(a.error)throw a.error;
+  const id=a.data.user&&a.data.user.id;if(!id)throw new Error('این نام کاربری قبلاً ساخته شده است');
+  const r=await sb.from('profiles').insert({id,username:u,full_name:fn,role,sport:sp,team_id:team});
+  if(r.error)throw new Error(r.error.message+' — حساب ساخته شد ولی پروفایل نه؛ کاربر را از Supabase حذف و دوباره بسازید');
+  await draw('کاربر «'+u+'» ساخته شد'+(a.data.session?'':'. توجه: تأیید ایمیل در Supabase خاموش نیست و این کاربر نمی‌تواند وارد شود'));
+ }catch(e){if(teamMade)await sb.from('records').delete().match({sport:sp,kind:'team',id:team});er(ERR(e));$('go').disabled=false}}
+async function act(e){
+ const b=e.target.closest('button[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a,er=t=>{$('er').textContent=t};
+ try{
+  if(a==='tg'){const r=await sb.from('profiles').update({active:b.dataset.v!=='true'}).eq('id',id).select('id');if(r.error)throw r.error;if(!r.data.length)throw new Error('اجازه‌ی این کار را ندارید')}
+  if(a==='pw'){const p=prompt('رمز جدید (حداقل 6 کاراکتر):');if(!p)return;const r=await sb.rpc('admin_set_password',{target:id,new_pw:p});if(r.error)throw r.error;await draw('رمز تغییر کرد');return}
+  if(a==='rm'){if(!confirm('این کاربر برای همیشه حذف شود؟'))return;const r=await sb.rpc('admin_delete_user',{target:id});if(r.error)throw r.error}
+  await draw()}catch(x){er(ERR(x))}}
+start();
+</script>
+</body>
+</html>
