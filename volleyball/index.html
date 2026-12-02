@@ -68,6 +68,7 @@ button:disabled{opacity:.4}
 .ru [data-add],.ru [data-del],.ru [data-imp],.ru [data-exp],.ru [data-tpl],.ru [data-gen],.ru nav button[data-t="se"],.ru #se{display:none!important}
 .ru section:not(#tm) :is(button,select,input,textarea){pointer-events:none}
 .ru #mt [data-ed],.ru #pr [data-ed]{display:none}
+.locked [data-et],.locked #tm [data-ed]{display:none!important}
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#35290f;color:#fffaf0;padding:10px 16px;border-radius:10px;display:none;z-index:30;font-size:14px;max-width:90%}
 </style>
 </head>
@@ -208,6 +209,13 @@ const syncDraft=()=>{document.querySelectorAll('#modal [data-fd]').forEach(setFd
 const SZ=['','S','M','L','XL','2XL','3XL'];
 function fileToAtt(f,cb){if(/^image\//.test(f.type)){const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb({n:f.name,d:c.toDataURL('image/jpeg',.75)})};im.onerror=()=>toast('تصویر خوانده نشد');im.src=u}
  else if(f.size<1200000){const r=new FileReader();r.onload=()=>cb({n:f.name,d:r.result});r.readAsDataURL(f)}else toast('حجم فایل بیشتر از 1.2 مگابایت است')}
+const SPORT='volleyball';
+const fileBox=f=>{if(!f)return'';const img=f.p?(/^image/.test(f.t||'')?`<img data-path="${esc(f.p)}">`:''):(/^data:image/.test(f.d||'')?`<img src="${f.d}">`:'');
+ const nm=f.p?`<button class="x" data-fv="${esc(f.p)}" style="font-size:14px">📎 ${esc(f.n)}</button>`:`📎 ${esc(f.n)}`;
+ return img+`<div>${nm} <button class="x" style="color:#b42318" data-fx="1">✕</button></div>`};
+function attachFile(f,teamId,cb){
+ if(window.ISport&&ISport.enabled&&ISport.profile){toast('در حال آپلود فایل...');ISport.uploadFile(SPORT,teamId,f).then(a=>{cb(a);toast('فایل آپلود شد')}).catch(e=>toast(e&&e.message==='TYPE'?'فقط عکس یا PDF مجاز است':e&&e.message==='SIZE'?'حجم فایل بیشتر از 5 مگابایت است':'آپلود فایل انجام نشد'))}
+ else fileToAtt(f,cb)}
 document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='numeric'&&/[۰-۹٠-٩]/.test(t.value))t.value=en(t.value)});
 $('modal').addEventListener('change',e=>{const f=setFd(e.target);if(f!=='slot'||!DR||DR.k==='t')return;
  const s=S.slots.find(x=>slotLabel(x)===DR.o.slot);
@@ -215,7 +223,7 @@ $('modal').addEventListener('change',e=>{const f=setFd(e.target);if(f!=='slot'||
  if(DR.k==='p'){const mm=slotMin(DR.o.slot);if(mm)DR.o.min=mm}
  showEdit()});
 function commitEdit(){syncDraft();const{k,o,isNew}=DR;
- if(k==='t'){o.name=String(o.name).trim();if(!o.name){toast('نام تیم را وارد کنید');return}o.players=(o.players||[]).filter(q=>q.name.trim()).map(q=>({...q,name:q.name.trim()}));if(!o.players.some(q=>q.id===o.cap))o.cap=''}
+ if(k==='t'){o.name=String(o.name).trim();if(!o.name){toast('نام تیم را وارد کنید');return}o.players=(o.players||[]).filter(q=>q.name.trim()).map(q=>({...q,name:q.name.trim()}));if(!o.players.some(q=>q.id===o.cap))o.cap='';if(window.ISport&&ISport.removeFile)(DR.del||[]).forEach(p=>ISport.removeFile(p))}
  const L=k==='m'?S.matches:k==='p'?S.practices:S.teams,i=L.findIndex(x=>x.id===o.id);
  if(i>=0)L[i]=o;else L.push(o);
  if(k==='p')S.practices.sort(dcmp);
@@ -235,14 +243,16 @@ function showEdit(){back=null;const{k,o,isNew}=DR,fl=(l,h)=>`<div class="fl"><la
   h=`<b>${isNew?'تیم جدید':'ویرایش تیم'}</b>`+fl('نام تیم',`<input value="${esc(o.name)}" data-fd="name" placeholder="نام تیم را بنویسید">`)+fl('سطح',`<select data-fd="level">${optsOf(['','حرفه‌ای','آماتور'],o.level)}</select>`)
   +`<b>بازیکن‌ها (شماره، نام، سایز لباس)</b><div class="mut" style="text-align:right;padding:2px 0">کاپیتان را با ستاره ☆ کنار نامش انتخاب کنید.</div>${o.players.map((q,i)=>`<div class="pr"><input data-pl="${i}:no" inputmode="numeric" placeholder="#" value="${esc(q.no)}"><input data-pl="${i}:name" placeholder="نام بازیکن" value="${esc(q.name)}"><select data-pl="${i}:sz">${SZ.map(z=>`<option value="${z}"${z===(q.sz||'')?' selected':''}>${z||'سایز'}</option>`).join('')}</select><button class="x" data-cp="${i}">${q.id===o.cap?'⭐':'☆'}</button><button class="x" style="color:var(--bad)" data-pr="${i}">✕</button></div>`).join('')}<div class="r"><button class="b o" data-ap="1">+ بازیکن</button></div>`
   +fl('لباس انتخابی',`<input value="${esc(o.kit||'')}" data-fd="kit" placeholder="مثلاً مدل 2، رنگ آبی">`)
-  +`<div class="att"><b>فایل انتخاب لباس</b><div class="mut" style="text-align:right;padding:2px 0">عکس یا PDF کاتالوگ لباس را پیوست کنید تا کاپیتان مدل را انتخاب کند.</div>${o.file?(isImg?`<img src="${o.file.d}">`:'')+`<div>📎 ${esc(o.file.n)} <button class="x" style="color:var(--bad)" data-fx="1">✕</button></div>`:''}<input type="file" id="tfile" accept="image/*,.pdf" style="width:100%"></div>`}
+  +`<div class="att"><b>فایل انتخاب لباس</b><div class="mut" style="text-align:right;padding:2px 0">عکس یا PDF کاتالوگ لباس را پیوست کنید تا کاپیتان مدل را انتخاب کند.</div>${fileBox(o.file)}<input type="file" id="tfile" accept="image/*,.pdf" style="width:100%"></div>`}
  M(`<div class="cal">${h}<div class="r" style="margin-top:12px"><button class="b" data-ok="1">تأیید</button><button class="b o" data-cancel="1">لغو</button></div></div>`);
- if(k==='t'&&$('tfile'))$('tfile').onchange=e=>{const f=e.target.files[0];if(!f)return;syncDraft();fileToAtt(f,a=>{DR.o.file=a;showEdit()})};
+ if(k==='t'&&window.ISport&&ISport.hydrate)ISport.hydrate($('modal'));
+ if(k==='t'&&$('tfile'))$('tfile').onchange=e=>{const f=e.target.files[0];if(!f)return;syncDraft();attachFile(f,DR.o.id,a=>{DR.del=DR.del||[];if(DR.o.file&&DR.o.file.p)DR.del.push(DR.o.file.p);DR.o.file=a;showEdit()})};
  mh=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.ap){syncDraft();o.players.push({id:uid(),no:'',name:'',sz:''});showEdit();return}
   if(d.cp!==undefined){syncDraft();const id=o.players[+d.cp].id;o.cap=o.cap===id?'':id;showEdit();return}
   if(d.pr!==undefined){syncDraft();o.players.splice(+d.pr,1);showEdit();return}
-  if(d.fx){syncDraft();o.file=null;showEdit();return}
+  if(d.fv){ISport.openFile(d.fv);return}
+  if(d.fx){syncDraft();DR.del=DR.del||[];if(o.file&&o.file.p)DR.del.push(o.file.p);o.file=null;showEdit();return}
   if(d.ok){commitEdit();return}
   if(d.cancel){DR=null;closeM();return}
   if(d.pd){syncDraft();pick(DR.o.date,v=>{DR.o.date=v;fixSlot(DR.o)},()=>showEdit())}
