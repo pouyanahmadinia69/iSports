@@ -44,7 +44,7 @@ button.x{background:none;border:0;font-size:18px;padding:4px 8px;color:var(--ink
 .cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0}.wk span{text-align:center;color:var(--mut);font-size:13px}.ch{display:flex;justify-content:space-between;align-items:center}
 .dd{padding:9px 0;border:0;border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}.dd.on{background:var(--pri);color:#fff;font-weight:700}.dd.td{outline:2px solid var(--pri)}
 button.d{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit;font-size:14px;color:var(--ink)}
-.ru [data-add],.ru [data-del],.ru [data-imp],.ru [data-exp],.ru [data-tpl],.ru [data-gen],.ru nav button[data-t="se"],.ru #se{display:none!important}
+.ru [data-rep],.ru [data-add],.ru [data-del],.ru [data-imp],.ru [data-exp],.ru [data-tpl],.ru [data-gen],.ru nav button[data-t="se"],.ru #se{display:none!important}
 .ru section:not(#tm) :is(button,select,input,textarea){pointer-events:none}
 .ru #mt [data-ed],.ru #pr [data-ed]{display:none}
 .locked [data-et],.locked #tm [data-ed]{display:none!important}
@@ -185,6 +185,7 @@ document.addEventListener('click',e=>{const mo=$('modal');
  if(d.del){const[k,id]=d.del.split(':');confirmM(k==='m'?'این بازی حذف شود؟':'تیم و همه بازی‌هایش حذف شود؟',()=>{if(k==='m')S.matches=S.matches.filter(g=>g.id!==id);else{S.teams=S.teams.filter(t=>t.id!==id);S.matches=S.matches.filter(g=>g.h!==id&&g.a!==id)}})}
  if(d.bk==='exp')saveFile(new File([JSON.stringify(S)],'football-backup-'+ds()+'.json',{type:'application/json'}));
  if(d.imp){impK=d.imp;$('xf').click()}
+ if(d.rep)ISport.report({sport:SPORT,title:SPORT==='football'?'فوتبال':'والیبال',date:ds(),teams:S.teams});
  if(d.exp)xl(sheets(d.exp),'football-'+FN[d.exp]+'-'+ds()+'.xlsx');
  if(d.tpl)xl([{n:'قالب',h:COL[d.tpl],r:TPL[d.tpl]}],'football-'+FN[d.tpl]+'-template.xlsx');
  if(d.bk==='imp')$('jf').click();
@@ -202,7 +203,7 @@ function attachFile(f,teamId,cb){
 document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='numeric'&&/[۰-۹٠-٩]/.test(t.value))t.value=en(t.value)});
 /* ---- اکسل ---- */
 let impK='';const FN={t:'teams',m:'matches',s:'standings'};
-const bar=k=>`<div class="r">${k==='s'?'':`<button class="b" data-imp="${k}">ورود از اکسل</button>`}<button class="b" data-exp="${k}">خروج اکسل</button>${k==='s'?'':`<button class="b o" data-tpl="${k}">دریافت قالب</button>`}</div>`;
+const bar=k=>`<div class="r">${k==='s'?'':`<button class="b" data-imp="${k}">ورود از اکسل</button>`}<button class="b" data-exp="${k}">خروج اکسل</button>${k==='s'?'':`<button class="b o" data-tpl="${k}">دریافت قالب</button>`}${k==='t'&&window.ISport&&ISport.report?'<button class="b o" data-rep="1">گزارش و چاپ</button>':''}</div>`;
 const COL={t:['نام تیم','شماره','نام بازیکن','سایز لباس','کاپیتان','لباس انتخابی'],m:['هفته','تاریخ','میزبان','میهمان','گل میزبان','گل میهمان']};
 const TPL={t:[['STORM','10','علی رضایی','L','بله','مدل 2 آبی']],m:[['1','1405/09/06','STORM','NWG',2,1]]};
 async function saveFile(f){try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:f.name});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
