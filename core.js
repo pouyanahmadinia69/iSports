@@ -101,3 +101,34 @@ I.openFile=async p=>{try{window.open(await I.fileUrl(p),'_blank')}catch(e){alert
 I.removeFile=async p=>{try{await I.sb.storage.from(BK).remove([p])}catch(e){}};
 I.hydrate=root=>{if(!root||!root.querySelectorAll)return;root.querySelectorAll('img[data-path]').forEach(async im=>{try{im.src=await I.fileUrl(im.dataset.path)}catch(e){}})};
 })();
+
+/* ===== گزارش چاپی تیم‌ها (بازیکنان، سایزها و عکس لباس) ===== */
+(function(){
+const I=window.ISport,ORD=['S','M','L','XL','2XL','3XL'];
+const esc=t=>String(t==null?'':t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const szLine=m=>ORD.concat(Object.keys(m).filter(k=>!ORD.includes(k))).filter(k=>m[k]).map(k=>k+' × '+m[k]).join('، ');
+I.reportHtml=o=>{
+ const tot={};let np=0;
+ const teams=(o.teams||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+ const blocks=teams.map(t=>{
+  const pl=t.players||[],cp=pl.find(p=>p.id===t.cap),sz={},f=t.file;
+  pl.forEach(p=>{np++;if(p.sz){sz[p.sz]=(sz[p.sz]||0)+1;tot[p.sz]=(tot[p.sz]||0)+1}});
+  const img=!f?'<div class="rep-noimg">فایل لباس ثبت نشده</div>':f.p?(/^image/.test(f.t||'')?'<img data-path="'+esc(f.p)+'">':'<div class="rep-noimg">فایل «'+esc(f.n)+'» (PDF) روی سرور ثبت شده است</div>'):(/^data:image/.test(f.d||'')?'<img src="'+f.d+'">':'<div class="rep-noimg">فایل «'+esc(f.n)+'» پیوست شده است</div>');
+  const rows=pl.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(p.no)+'</td><td>'+esc(p.name)+(p.id===t.cap?' ★':'')+'</td><td>'+esc(p.sz||'')+'</td></tr>').join('')||'<tr><td colspan="4">بازیکنی ثبت نشده</td></tr>';
+  const meta=[t.level?'سطح: '+esc(t.level):'',cp?'کاپیتان: '+esc(cp.name):'',t.kit?'لباس انتخابی: '+esc(t.kit):'',pl.length+' بازیکن'].filter(Boolean).join(' · ');
+  return '<section class="rep-team"><h2>'+esc(t.name)+'</h2><div class="rep-meta">'+meta+'</div><div class="rep-flex"><table><thead><tr><th>#</th><th>شماره</th><th>نام بازیکن</th><th>سایز</th></tr></thead><tbody>'+rows+'</tbody></table><div class="rep-img">'+img+'</div></div>'+(szLine(sz)?'<div class="rep-sz">سایزها: '+szLine(sz)+'</div>':'')+'</section>'}).join('');
+ const sum=Object.keys(tot).length?'<section class="rep-team rep-tot"><h2>جمع کل سایزها (برای سفارش لباس)</h2><table><thead><tr>'+ORD.concat(Object.keys(tot).filter(k=>!ORD.includes(k))).filter(k=>tot[k]).map(k=>'<th>'+esc(k)+'</th>').join('')+'<th>جمع</th></tr></thead><tbody><tr>'+ORD.concat(Object.keys(tot).filter(k=>!ORD.includes(k))).filter(k=>tot[k]).map(k=>'<td>'+tot[k]+'</td>').join('')+'<td>'+Object.values(tot).reduce((a,b)=>a+b,0)+'</td></tr></tbody></table></section>':'';
+ return '<h1 class="rep-title">گزارش تیم‌ها — '+esc(o.title||'')+(o.date?' <small>('+esc(o.date)+')</small>':'')+'<br><small>'+teams.length+' تیم · '+np+' بازیکن</small></h1>'+blocks+sum};
+const CSS='#rep{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#fff;color:#111;overflow:auto;padding:16px;font-family:Vazirmatn,Tahoma,sans-serif;font-size:14px;direction:rtl}.rep-bar{position:sticky;top:0;background:#fff;padding:6px 0 10px;display:flex;gap:8px;align-items:center}.rep-bar button{font:inherit;padding:8px 14px;border:1px solid #999;border-radius:8px;background:#fdd23c;color:#111}.rep-title{text-align:center;margin:6px 0 14px;font-size:20px}.rep-title small{font-weight:400;font-size:13px;color:#555}.rep-team{border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:14px;break-inside:avoid;page-break-inside:avoid}.rep-team h2{margin:0 0 4px;font-size:18px}.rep-meta{color:#555;margin-bottom:8px;font-size:13px}.rep-flex{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}.rep-team table{border-collapse:collapse;flex:1;min-width:240px}.rep-team th,.rep-team td{border:1px solid #bbb;padding:4px 8px;text-align:center}.rep-team th{background:#f3f3f3}.rep-img{flex:0 0 220px;max-width:100%}.rep-img img{width:100%;border:1px solid #ccc;border-radius:6px}.rep-noimg{border:1px dashed #aaa;padding:20px 8px;text-align:center;color:#777;font-size:12px}.rep-sz{margin-top:8px;font-weight:700}@media print{body>*:not(#rep){display:none!important}#rep{position:static;overflow:visible;padding:0}.rep-bar{display:none}}';
+I.report=async o=>{
+ if(!document.getElementById('rep-css')){const st=document.createElement('style');st.id='rep-css';st.textContent=CSS;document.head.appendChild(st)}
+ const old=document.getElementById('rep');if(old)old.remove();
+ const h=document.createElement('div');h.id='rep';
+ h.innerHTML='<div class="rep-bar"><button id="rep-print">چاپ / ذخیره PDF</button><button id="rep-close">بستن</button><span id="rep-st">در حال بارگذاری تصاویر...</span></div>'+I.reportHtml(o);
+ document.body.appendChild(h);
+ h.querySelector('#rep-close').onclick=()=>h.remove();
+ h.querySelector('#rep-print').onclick=()=>window.print();
+ await Promise.all([...h.querySelectorAll('img')].map(async im=>{try{if(im.dataset.path)im.src=await I.fileUrl(im.dataset.path);await new Promise(r=>{if(im.complete&&im.src)r();else{im.onload=im.onerror=r}})}catch(e){}}));
+ const st=h.querySelector('#rep-st');if(st)st.textContent='';
+};
+})();
