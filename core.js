@@ -32,7 +32,8 @@ I.logout=async()=>{try{await I.sb.auth.signOut()}catch(e){}I.user=null;I.profile
 (function(){
 const I=window.ISport,J=JSON.stringify;
 I.isUser=()=>!!I.profile&&I.profile.role==='user';
-I.canWrite=(kind,id)=>{const p=I.profile;if(!p)return false;return p.role!=='user'||((kind==='team'||kind==='roster')&&id===p.team_id)};
+I.locked=false;
+I.canWrite=(kind,id)=>{const p=I.profile;if(!p)return false;return p.role!=='user'||(!I.locked&&(kind==='team'||kind==='roster')&&id===p.team_id)};
 I.canTeam=id=>!I.enabled||!I.profile||I.profile.role!=='user'||id===I.profile.team_id;
 const emptyRoster=d=>!(d.players&&d.players.length)&&!d.cap&&!d.kit&&!d.file;
 I.attach=async o=>{
@@ -70,14 +71,33 @@ I.attach=async o=>{
   if(hb)hb.insertAdjacentHTML('beforebegin',`<span style="margin-inline-start:auto;font-size:12px;font-weight:400">${(p.full_name||p.username).replace(/[<&]/g,'')}</span><button id="lgo" style="background:none;border:1px solid currentColor;border-radius:8px;padding:2px 8px;font:inherit;font-size:12px;color:inherit">خروج</button>`);
   if(hb)hb.style.marginInlineStart='0';
   const lg=document.getElementById('lgo');if(lg)lg.onclick=async()=>{await I.logout();location.replace('../')};
+  const loadLock=async()=>{try{const{data}=await I.sb.from('sport_settings').select('locked').eq('sport',sp).maybeSingle();I.locked=!!(data&&data.locked)}catch(e){I.locked=false}
+   const on=I.locked&&I.isUser();document.body.classList.toggle('locked',on);let b=document.getElementById('lockbar');
+   if(on&&!b){const h=document.querySelector('header');if(h)h.insertAdjacentHTML('afterend','<div id="lockbar" style="background:#fff3cd;color:#664d03;padding:8px 14px;font-size:13px;text-align:center">ویرایش توسط مدیر بسته شده است؛ فقط می‌توانید اطلاعات را ببینید.</div>')}else if(!on&&b)b.remove()};
+  await loadLock();
   const rows=await pull();
   if(!rows.length&&o.has(S0)&&p.role!=='user'&&confirm('اطلاعات سرور خالی است. اطلاعات ذخیره‌شده روی این دستگاه به سرور منتقل شود؟')){o.set(S0);snap={};await push()}
   else{if(rows.length&&o.has(S0)){try{if(!localStorage.getItem(o.key+'-backup'))localStorage.setItem(o.key+'-backup',J(S0))}catch(e){}}
        o.set(o.from(rows));snap=mkSnap(o.get())}
   o.render();
+  (async()=>{if(I.isUser())return;let ch=false;for(const t of(o.get().teams||[])){const f=t.file;if(f&&f.d&&I.canWrite('roster',t.id)){try{t.file=await I.uploadBlob(sp,t.id,await(await fetch(f.d)).blob(),f.n);ch=true}catch(e){console.error(e)}}}if(ch){I.changed();o.render()}})();   // انتقال فایل‌های قدیمی داخل دیتابیس به Storage
   document.addEventListener('visibilitychange',async()=>{
    if(document.visibilityState!=='visible'||busy||dirty||timer||(o.busy&&o.busy()))return;
-   try{const r=await pull();o.set(o.from(r));snap=mkSnap(o.get());o.render()}catch(e){}});
+   try{await loadLock();const r=await pull();o.set(o.from(r));snap=mkSnap(o.get());o.render()}catch(e){}});
  }catch(e){console.error(e);toast('اتصال به سرور برقرار نشد؛ صفحه را دوباره باز کنید')}
 };
+})();
+
+/* ===== فایل‌ها روی Supabase Storage ===== */
+(function(){
+const I=window.ISport,BK='team-files',EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','application/pdf':'pdf'};
+const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('IMG')),'image/jpeg',.8)};im.onerror=()=>no(new Error('IMG'));im.src=u});
+I.uploadBlob=async(sport,team,blob,name)=>{const type=blob.type||'',ext=EXT[type];if(!ext)throw new Error('TYPE');if(blob.size>5*1024*1024)throw new Error('SIZE');
+ const path=sport+'/'+team+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+'.'+ext;
+ const{error}=await I.sb.storage.from(BK).upload(path,blob,{contentType:type,upsert:false});if(error)throw error;return{n:name,p:path,t:type}};
+I.uploadFile=async(sport,team,file)=>{let b=file;if(/^image\//.test(file.type))b=await shrink(file);else if(file.type!=='application/pdf')throw new Error('TYPE');return I.uploadBlob(sport,team,b,file.name)};
+I.fileUrl=async p=>{const{data,error}=await I.sb.storage.from(BK).createSignedUrl(p,3600);if(error)throw error;return data.signedUrl};
+I.openFile=async p=>{try{window.open(await I.fileUrl(p),'_blank')}catch(e){alert('باز کردن فایل ممکن نشد')}};
+I.removeFile=async p=>{try{await I.sb.storage.from(BK).remove([p])}catch(e){}};
+I.hydrate=root=>{if(!root||!root.querySelectorAll)return;root.querySelectorAll('img[data-path]').forEach(async im=>{try{im.src=await I.fileUrl(im.dataset.path)}catch(e){}})};
 })();
