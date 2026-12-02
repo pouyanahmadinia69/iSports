@@ -65,7 +65,7 @@ button.b.o.sel{background:var(--pri);border-color:var(--pri)}
 button:disabled{opacity:.4}
 .pr{display:grid;grid-template-columns:52px 1fr 74px 28px 28px;gap:4px;margin:5px 0}.pr input,.pr select{width:100%;min-width:0;padding:6px;font-size:16px}
 .att{border:1px dashed var(--pri);border-radius:8px;padding:8px;margin:8px 0;font-size:14px}.att img{max-width:100%;max-height:130px;display:block;margin:6px 0;border-radius:6px}
-.ru [data-add],.ru [data-del],.ru [data-imp],.ru [data-exp],.ru [data-tpl],.ru [data-gen],.ru nav button[data-t="se"],.ru #se{display:none!important}
+.ru [data-rep],.ru [data-add],.ru [data-del],.ru [data-imp],.ru [data-exp],.ru [data-tpl],.ru [data-gen],.ru nav button[data-t="se"],.ru #se{display:none!important}
 .ru section:not(#tm) :is(button,select,input,textarea){pointer-events:none}
 .ru #mt [data-ed],.ru #pr [data-ed]{display:none}
 .locked [data-et],.locked #tm [data-ed]{display:none!important}
@@ -157,7 +157,7 @@ const sOpts=(cur,date)=>{const dn=dayName(date),all=S.slots.map(slotLabel),same=
  return'<option value="">—</option>'+same.map(l=>o(l,dn?tOnly(l):l)).join('')+extra.map(l=>o(l,l)).join('')+(other.length?`<optgroup label="سانس‌های روزهای دیگر (تاریخ خودکار عوض می‌شود)">${other.map(l=>o(l,l)).join('')}</optgroup>`:'')};
 function fixSlot(o){const dn=dayName(o.date);if(!dn)return;const ok=slotsFor(o.date);if(!ok.includes(o.slot)){o.slot=ok[0]||'';if('min' in o&&o.slot)o.min=slotMin(o.slot)||o.min}}
 const fd=d=>d?`${dayName(d)} ${d}`:'';
-const bar=(k,o={})=>`<div class="r">${o.noImp?'':`<button class="b" data-imp="${k}">ورود از اکسل</button>`}<button class="b" data-exp="${k}">خروج اکسل</button>${o.noImp?'':`<button class="b o" data-tpl="${k}">دریافت قالب</button>`}</div>`;
+const bar=(k,o={})=>`<div class="r">${o.noImp?'':`<button class="b" data-imp="${k}">ورود از اکسل</button>`}<button class="b" data-exp="${k}">خروج اکسل</button>${o.noImp?'':`<button class="b o" data-tpl="${k}">دریافت قالب</button>`}${k==='t'&&window.ISport&&ISport.report?'<button class="b o" data-rep="1">گزارش و چاپ</button>':''}</div>`;
 const acts=(k,id)=>`<button class="x" style="color:var(--ink);font-size:20px!important" data-ed="${k}:${id}" title="ویرایش">✎</button><button class="x" data-del="${k}:${id}">✕</button>`;
 const tOpts=sel=>'<option value="">—</option>'+S.teams.map(t=>`<option value="${t.id}"${t.id===sel?' selected':''}>${esc(t.name)}</option>`).join('');
 const optsOf=(arr,cur)=>arr.map(o=>`<option${o===cur?' selected':''}>${o}</option>`).join('');
@@ -386,6 +386,7 @@ document.addEventListener('click',e=>{
    if(k==='t'){S.teams=S.teams.filter(x=>x.id!==id);S.matches=S.matches.filter(g=>g.a!==id&&g.b!==id);S.practices.forEach(p=>p.teams=p.teams.filter(x=>x!==id))}})}
  if(d.bk==='reset')confirmDel('همه اطلاعات (تیم‌ها، بازی‌ها، تمرینات) پاک شود؟',()=>{S=norm({})});
  if(d.imp){impK=d.imp;$('xf').click()}
+ if(d.rep)ISport.report({sport:SPORT,title:SPORT==='football'?'فوتبال':'والیبال',date:ds(),teams:S.teams});
  if(d.exp)xl(sheets(d.exp),`volley-${FN[d.exp]}-${ds()}.xlsx`);
  if(d.tpl)xl([{n:'قالب',h:COL[d.tpl],r:TPL[d.tpl]()}],`volley-${FN[d.tpl]}-template.xlsx`);
  if(d.bk==='exp')saveFile(new File([JSON.stringify(S)],`volley-backup-${ds()}.json`,{type:'application/json'}));
