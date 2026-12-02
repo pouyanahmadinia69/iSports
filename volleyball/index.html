@@ -214,7 +214,7 @@ const fileBox=f=>{if(!f)return'';const img=f.p?(/^image/.test(f.t||'')?`<img dat
  const nm=f.p?`<button class="x" data-fv="${esc(f.p)}" style="font-size:14px">📎 ${esc(f.n)}</button>`:`📎 ${esc(f.n)}`;
  return img+`<div>${nm} <button class="x" style="color:#b42318" data-fx="1">✕</button></div>`};
 function attachFile(f,teamId,cb){
- if(window.ISport&&ISport.enabled&&ISport.profile){toast('در حال آپلود فایل...');ISport.uploadFile(SPORT,teamId,f).then(a=>{cb(a);toast('فایل آپلود شد')}).catch(e=>toast(e&&e.message==='TYPE'?'فقط عکس یا PDF مجاز است':e&&e.message==='SIZE'?'حجم فایل بیشتر از 5 مگابایت است':'آپلود فایل انجام نشد'))}
+ if(window.ISport&&ISport.enabled&&ISport.profile){toast('در حال آپلود فایل...');ISport.uploadFile(SPORT,teamId,f).then(a=>{try{cb(a);toast('فایل آپلود شد')}catch(x){console.error(x);toast('فایل آپلود شد ولی نمایش آن ممکن نشد؛ فرم را ببندید و دوباره باز کنید')}}).catch(e=>{console.error(e);const m=(e&&e.message)||'';if(m==='TYPE'||m==='SIZE'||/row-level|policy|unauthor/i.test(m))toast(m==='TYPE'?'فقط عکس یا PDF مجاز است':m==='SIZE'?'حجم فایل بیشتر از 5 مگابایت است':'اجازه‌ی آپلود ندارید (ممکن است ویرایش قفل باشد)');if(!(m==='TYPE'||m==='SIZE'||/row-level|policy|unauthor/i.test(m))){toast('آپلود روی سرور انجام نشد ('+m+')؛ فایل داخل اطلاعات تیم ذخیره می‌شود');fileToAtt(f,cb)}})}
  else fileToAtt(f,cb)}
 document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='numeric'&&/[۰-۹٠-٩]/.test(t.value))t.value=en(t.value)});
 $('modal').addEventListener('change',e=>{const f=setFd(e.target);if(f!=='slot'||!DR||DR.k==='t')return;
