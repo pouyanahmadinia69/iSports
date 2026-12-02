@@ -47,6 +47,7 @@ button.d{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:
 .ru [data-add],.ru [data-del],.ru [data-imp],.ru [data-exp],.ru [data-tpl],.ru [data-gen],.ru nav button[data-t="se"],.ru #se{display:none!important}
 .ru section:not(#tm) :is(button,select,input,textarea){pointer-events:none}
 .ru #mt [data-ed],.ru #pr [data-ed]{display:none}
+.locked [data-et],.locked #tm [data-ed]{display:none!important}
 #toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#12301f;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:30;font-size:14px;max-width:90%}
 </style>
 </head>
@@ -143,25 +144,27 @@ function editMatch(g){DR={k:'m',o:g};const o=g;
    o.round=+en(o.round)||1;o.hg=o.hg===''?'':+en(o.hg);o.ag=o.ag===''?'':+en(o.ag);o.ev=o.ev.filter(e=>e.p);o.ev.forEach(e=>e.m=en(e.m));
    const i=S.matches.findIndex(g=>g.id===o.id);if(i>=0)S.matches[i]=o;else S.matches.push(o);S.matches.sort((a,b)=>a.round-b.round);save();closeM()}}}
 $('modal').addEventListener('change',e=>{if(DR&&DR.k==='m'&&/ev:\d+:t/.test(e.target.dataset.f||'')){syncM();editMatch(DR.o)}});
-function editTeam(t0){const isNew=!t0,t=t0?JSON.parse(JSON.stringify(t0)):{id:uid(),name:'',cap:'',kit:'',file:null,players:[]};DR={k:'t'};t.players=t.players||[];
+function editTeam(t0){const isNew=!t0,t=t0?JSON.parse(JSON.stringify(t0)):{id:uid(),name:'',cap:'',kit:'',file:null,players:[]};DR={k:'t'};t.players=t.players||[];const del=[];
  const sync=()=>{const g=id=>$(id);if(!g('tname'))return;t.name=g('tname').value;t.kit=g('tkit').value;
   document.querySelectorAll('#modal [data-p]').forEach(el=>{const[i,f]=el.dataset.p.split(':');t.players[+i][f]=f==='no'?en(el.value):el.value})};
  const draw=()=>{const isImg=t.file&&/^data:image/.test(t.file.d);
   M(`<b>${isNew?'تیم جدید':'ویرایش تیم'}</b>`+fl('نام تیم',`<input id="tname" placeholder="نام تیم را بنویسید" value="${esc(t.name)}">`)
   +`<b>بازیکن‌ها (شماره، نام، سایز لباس)</b><div class="mut" style="text-align:right;padding:2px 0">کاپیتان را با ستاره ☆ کنار نامش انتخاب کنید.</div>${t.players.map((p,i)=>`<div class="pr"><input data-p="${i}:no" inputmode="numeric" placeholder="#" value="${esc(p.no)}"><input data-p="${i}:name" placeholder="نام بازیکن" value="${esc(p.name)}"><select data-p="${i}:sz">${SZ.map(z=>`<option value="${z}"${z===(p.sz||'')?' selected':''}>${z||'سایز'}</option>`).join('')}</select><button class="x" data-cp="${i}">${p.id===t.cap?'⭐':'☆'}</button><button class="x del" data-pr="${i}">✕</button></div>`).join('')}<div class="r"><button class="b o" data-ap="1">+ بازیکن</button></div>`
   +fl('لباس انتخابی',`<input id="tkit" placeholder="مثلاً مدل 2، رنگ آبی" value="${esc(t.kit)}">`)
-  +`<div class="att"><b>فایل انتخاب لباس</b><div class="mut" style="text-align:right;padding:2px 0">عکس یا PDF کاتالوگ لباس را پیوست کنید تا کاپیتان مدل را انتخاب کند.</div>${t.file?(isImg?`<img src="${t.file.d}">`:'')+`<div>📎 ${esc(t.file.n)} <button class="x del" data-fx="1">✕</button></div>`:''}<input type="file" id="tfile" accept="image/*,.pdf" style="width:100%"></div>`
+  +`<div class="att"><b>فایل انتخاب لباس</b><div class="mut" style="text-align:right;padding:2px 0">عکس یا PDF کاتالوگ لباس را پیوست کنید تا کاپیتان مدل را انتخاب کند.</div>${fileBox(t.file)}<input type="file" id="tfile" accept="image/*,.pdf" style="width:100%"></div>`
   +`<div class="r"><button class="b" data-ok="1">تأیید</button><button class="b o" data-mclose="1">لغو</button></div>`);
-  $('tfile').onchange=e=>{const f=e.target.files[0];if(!f)return;sync();fileToAtt(f,a=>{t.file=a;draw()})}};
+  if(window.ISport&&ISport.hydrate)ISport.hydrate($('modal'));
+  $('tfile').onchange=e=>{const f=e.target.files[0];if(!f)return;sync();attachFile(f,t.id,a=>{if(t.file&&t.file.p)del.push(t.file.p);t.file=a;draw()})}};
  draw();
  mh=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
   if(d.ap){sync();t.players.push({id:uid(),no:'',name:'',sz:''});draw()}
   if(d.cp!==undefined){sync();const id=t.players[+d.cp].id;t.cap=t.cap===id?'':id;draw()}
   if(d.pr!==undefined){sync();t.players.splice(+d.pr,1);draw()}
-  if(d.fx){sync();t.file=null;draw()}
+  if(d.fv){ISport.openFile(d.fv);return}
+  if(d.fx){sync();if(t.file&&t.file.p)del.push(t.file.p);t.file=null;draw()}
   if(d.ok){sync();t.name=t.name.trim();if(!t.name){toast('نام تیم را وارد کنید');return}
    t.players=t.players.filter(p=>p.name.trim()).map(p=>({...p,name:p.name.trim()}));if(!t.players.some(p=>p.id===t.cap))t.cap='';
-   const k=S.teams.findIndex(x=>x.id===t.id);if(k>=0)S.teams[k]=t;else S.teams.push(t);save();closeM()}}}
+   const k=S.teams.findIndex(x=>x.id===t.id);if(k>=0)S.teams[k]=t;else S.teams.push(t);if(window.ISport&&ISport.removeFile)del.forEach(p=>ISport.removeFile(p));save();closeM()}}}
 function confirmM(txt,fn){M(`<b>${txt}</b><div class="r" style="margin-top:14px"><button class="b" style="background:var(--bad)" data-yes="1">بله</button><button class="b o" data-mclose="1">انصراف</button></div>`);mh=e=>{if(e.target.closest('[data-yes]')){fn();save();closeM()}}}
 /* ---- ساخت خودکار برنامه (دوره‌ای) ---- */
 function gen(double){const ids=S.teams.map(t=>t.id);if(ids.length<2){toast('حداقل 2 تیم لازم است');return}
@@ -189,6 +192,13 @@ document.addEventListener('click',e=>{const mo=$('modal');
 $('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.teams)throw 0;S={teams:d.teams,matches:d.matches||[]};save();render();toast('بازیابی انجام شد')}catch(x){toast('فایل پشتیبان معتبر نیست')}};r.readAsText(f)};
 function fileToAtt(f,cb){if(/^image\//.test(f.type)){const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1100/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb({n:f.name,d:c.toDataURL('image/jpeg',.75)})};im.onerror=()=>toast('تصویر خوانده نشد');im.src=u}
  else if(f.size<1200000){const r=new FileReader();r.onload=()=>cb({n:f.name,d:r.result});r.readAsDataURL(f)}else toast('حجم فایل بیشتر از 1.2 مگابایت است')}
+const SPORT='football';
+const fileBox=f=>{if(!f)return'';const img=f.p?(/^image/.test(f.t||'')?`<img data-path="${esc(f.p)}">`:''):(/^data:image/.test(f.d||'')?`<img src="${f.d}">`:'');
+ const nm=f.p?`<button class="x" data-fv="${esc(f.p)}" style="font-size:14px">📎 ${esc(f.n)}</button>`:`📎 ${esc(f.n)}`;
+ return img+`<div>${nm} <button class="x" style="color:#b42318" data-fx="1">✕</button></div>`};
+function attachFile(f,teamId,cb){
+ if(window.ISport&&ISport.enabled&&ISport.profile){toast('در حال آپلود فایل...');ISport.uploadFile(SPORT,teamId,f).then(a=>{cb(a);toast('فایل آپلود شد')}).catch(e=>toast(e&&e.message==='TYPE'?'فقط عکس یا PDF مجاز است':e&&e.message==='SIZE'?'حجم فایل بیشتر از 5 مگابایت است':'آپلود فایل انجام نشد'))}
+ else fileToAtt(f,cb)}
 document.addEventListener('input',e=>{const t=e.target;if(t.inputMode==='numeric'&&/[۰-۹٠-٩]/.test(t.value))t.value=en(t.value)});
 /* ---- اکسل ---- */
 let impK='';const FN={t:'teams',m:'matches',s:'standings'};
